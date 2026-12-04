@@ -1,0 +1,8 @@
+# Manual classification overrides. Each entry needs rationale and optional expiry.
+# class: regular_stable | patch | minor | candidate | release_candidate | hotfix | exceptional_rebuild | unknown
+overrides: []
+# Example:
+# - name: 4.22.0-okd-scos.0
+#   class: minor
+#   rationale: First GA of the 4.22 minor stream
+#   expires: "2027-01-01"

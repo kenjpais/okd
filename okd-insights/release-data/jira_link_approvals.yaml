@@ -1,0 +1,7 @@
+# One-way approvals for a structured Jira key that has no matching GitHub remote link.
+# Each entry needs github_url, jira_key, and owner. Text-only keys cannot be approved here.
+approvals: []
+# Example:
+# - github_url: https://github.com/okd-project/okd/issues/1
+#   jira_key: OCPBUGS-1
+#   owner: release-eng

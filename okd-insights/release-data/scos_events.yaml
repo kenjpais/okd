@@ -1,0 +1,9 @@
+# Optional corrections. Leave events empty.
+# The report reads the build date from the CoreOS name inside the release.
+# 10.0.20260428-0 means 28 April 2026. A row here replaces that date for one build.
+events: []
+# Example:
+# - event_id: scos-10.0.20260428-0
+#   scos_build: "10.0.20260428-0"
+#   scos_ready_at_utc: "2026-04-28T00:00:00Z"
+#   source_url: https://github.com/okd-project/okd

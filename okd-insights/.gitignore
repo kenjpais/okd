@@ -1,0 +1,14 @@
+# Keep Snowflake snapshot in git for CI Pages (no service account / SSO in Actions).
+# Everything else under data/ stays local-only.
+okd-insights/release-data/data/**
+!okd-insights/release-data/data/telemetry.json
+okd-insights/release-data/OKD_Release_Report_*.html
+okd-insights/release-data/**/__pycache__/
+okd-insights/release-data/.pytest_cache/
+__pycache__/
+.pytest_cache/
+*.pyc
+okd-insights/public/charts/
+okd-insights/public/index.html
+.DS_Store
+.venv/

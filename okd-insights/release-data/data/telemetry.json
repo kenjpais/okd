@@ -1,0 +1,2239 @@
+{
+  "schema_version": 3,
+  "generated_at_utc": "2026-12-03T20:57:14Z",
+  "date_range": {
+    "start": "2026-01-01",
+    "end": "2026-12-04"
+  },
+  "snapshot_at": "2026-12-04",
+  "activity_window_days": 28,
+  "snapshot": {
+    "active_reporting_clusters": 1978,
+    "label": "Latest observation per active reporting cluster, as of 2026-12-04 UTC; active window: 28 days.",
+    "versions": [
+      {
+        "name": "4.22",
+        "count": 497
+      },
+      {
+        "name": "4.20",
+        "count": 256
+      },
+      {
+        "name": "5.0",
+        "count": 234
+      },
+      {
+        "name": "4.21",
+        "count": 228
+      },
+      {
+        "name": "4.19",
+        "count": 183
+      },
+      {
+        "name": "4.15",
+        "count": 160
+      },
+      {
+        "name": "4.18",
+        "count": 109
+      },
+      {
+        "name": "4.14",
+        "count": 59
+      },
+      {
+        "name": "4.17",
+        "count": 52
+      },
+      {
+        "name": "4.13",
+        "count": 45
+      },
+      {
+        "name": "4.12",
+        "count": 34
+      },
+      {
+        "name": "4.11",
+        "count": 34
+      },
+      {
+        "name": "4.10",
+        "count": 21
+      },
+      {
+        "name": "4.6",
+        "count": 17
+      },
+      {
+        "name": "4.16",
+        "count": 14
+      },
+      {
+        "name": "4.7",
+        "count": 9
+      },
+      {
+        "name": "4.9",
+        "count": 8
+      },
+      {
+        "name": "5.1",
+        "count": 7
+      },
+      {
+        "name": "4.5",
+        "count": 6
+      },
+      {
+        "name": "4.8",
+        "count": 5
+      }
+    ],
+    "sizes": [
+      {
+        "name": "4-10 nodes",
+        "count": 1112
+      },
+      {
+        "name": "11-25 nodes",
+        "count": 403
+      },
+      {
+        "name": "1-3 nodes",
+        "count": 377
+      },
+      {
+        "name": "26-50 nodes",
+        "count": 64
+      },
+      {
+        "name": "51-100 nodes",
+        "count": 10
+      },
+      {
+        "name": "100+ nodes",
+        "count": 7
+      },
+      {
+        "name": "Unknown",
+        "count": 5
+      }
+    ],
+    "platforms": [
+      {
+        "name": "None",
+        "count": 975
+      },
+      {
+        "name": "VSphere",
+        "count": 415
+      },
+      {
+        "name": "AWS",
+        "count": 190
+      },
+      {
+        "name": "Unknown",
+        "count": 161
+      },
+      {
+        "name": "BareMetal",
+        "count": 86
+      },
+      {
+        "name": "OpenStack",
+        "count": 79
+      },
+      {
+        "name": "Nutanix",
+        "count": 14
+      },
+      {
+        "name": "unknown",
+        "count": 14
+      },
+      {
+        "name": "GCP",
+        "count": 14
+      },
+      {
+        "name": "Azure",
+        "count": 12
+      },
+      {
+        "name": "oVirt",
+        "count": 11
+      },
+      {
+        "name": "External",
+        "count": 7
+      }
+    ]
+  },
+  "deployment_count": [
+    {
+      "UNIQUE_CLUSTERS": 6070,
+      "TOTAL_CLUSTER_DAYS": 533139
+    }
+  ],
+  "deployment_size_stats": [
+    {
+      "AVG_NODES": 8.5,
+      "MEDIAN_NODES": 6.0,
+      "MIN_NODES": 1.0,
+      "MAX_NODES": 822.0
+    }
+  ],
+  "versions": [
+    {
+      "MAJOR_MINOR": "4.22",
+      "CLUSTER_COUNT": 497
+    },
+    {
+      "MAJOR_MINOR": "4.20",
+      "CLUSTER_COUNT": 256
+    },
+    {
+      "MAJOR_MINOR": "5.0",
+      "CLUSTER_COUNT": 234
+    },
+    {
+      "MAJOR_MINOR": "4.21",
+      "CLUSTER_COUNT": 228
+    },
+    {
+      "MAJOR_MINOR": "4.19",
+      "CLUSTER_COUNT": 183
+    },
+    {
+      "MAJOR_MINOR": "4.15",
+      "CLUSTER_COUNT": 160
+    },
+    {
+      "MAJOR_MINOR": "4.18",
+      "CLUSTER_COUNT": 109
+    },
+    {
+      "MAJOR_MINOR": "4.14",
+      "CLUSTER_COUNT": 59
+    },
+    {
+      "MAJOR_MINOR": "4.17",
+      "CLUSTER_COUNT": 52
+    },
+    {
+      "MAJOR_MINOR": "4.13",
+      "CLUSTER_COUNT": 45
+    },
+    {
+      "MAJOR_MINOR": "4.12",
+      "CLUSTER_COUNT": 34
+    },
+    {
+      "MAJOR_MINOR": "4.11",
+      "CLUSTER_COUNT": 34
+    },
+    {
+      "MAJOR_MINOR": "4.10",
+      "CLUSTER_COUNT": 21
+    },
+    {
+      "MAJOR_MINOR": "4.6",
+      "CLUSTER_COUNT": 17
+    },
+    {
+      "MAJOR_MINOR": "4.16",
+      "CLUSTER_COUNT": 14
+    },
+    {
+      "MAJOR_MINOR": "4.7",
+      "CLUSTER_COUNT": 9
+    },
+    {
+      "MAJOR_MINOR": "4.9",
+      "CLUSTER_COUNT": 8
+    },
+    {
+      "MAJOR_MINOR": "5.1",
+      "CLUSTER_COUNT": 7
+    },
+    {
+      "MAJOR_MINOR": "4.5",
+      "CLUSTER_COUNT": 6
+    },
+    {
+      "MAJOR_MINOR": "4.8",
+      "CLUSTER_COUNT": 5
+    }
+  ],
+  "deployment_sizes": [
+    {
+      "CLUSTER_SIZE": "4-10 nodes",
+      "CLUSTER_COUNT": 1112
+    },
+    {
+      "CLUSTER_SIZE": "11-25 nodes",
+      "CLUSTER_COUNT": 403
+    },
+    {
+      "CLUSTER_SIZE": "1-3 nodes",
+      "CLUSTER_COUNT": 377
+    },
+    {
+      "CLUSTER_SIZE": "26-50 nodes",
+      "CLUSTER_COUNT": 64
+    },
+    {
+      "CLUSTER_SIZE": "51-100 nodes",
+      "CLUSTER_COUNT": 10
+    },
+    {
+      "CLUSTER_SIZE": "100+ nodes",
+      "CLUSTER_COUNT": 7
+    },
+    {
+      "CLUSTER_SIZE": "Unknown",
+      "CLUSTER_COUNT": 5
+    }
+  ],
+  "platforms": [
+    {
+      "PLATFORM": "None",
+      "CLUSTER_COUNT": 975
+    },
+    {
+      "PLATFORM": "VSphere",
+      "CLUSTER_COUNT": 415
+    },
+    {
+      "PLATFORM": "AWS",
+      "CLUSTER_COUNT": 190
+    },
+    {
+      "PLATFORM": "Unknown",
+      "CLUSTER_COUNT": 161
+    },
+    {
+      "PLATFORM": "BareMetal",
+      "CLUSTER_COUNT": 86
+    },
+    {
+      "PLATFORM": "OpenStack",
+      "CLUSTER_COUNT": 79
+    },
+    {
+      "PLATFORM": "Nutanix",
+      "CLUSTER_COUNT": 14
+    },
+    {
+      "PLATFORM": "unknown",
+      "CLUSTER_COUNT": 14
+    },
+    {
+      "PLATFORM": "GCP",
+      "CLUSTER_COUNT": 14
+    },
+    {
+      "PLATFORM": "Azure",
+      "CLUSTER_COUNT": 12
+    },
+    {
+      "PLATFORM": "oVirt",
+      "CLUSTER_COUNT": 11
+    },
+    {
+      "PLATFORM": "External",
+      "CLUSTER_COUNT": 7
+    }
+  ],
+  "top_operators": [
+    {
+      "OPERATOR_NAME": "cluster-logging",
+      "CLUSTER_COUNT": 347
+    },
+    {
+      "OPERATOR_NAME": "argocd-operator",
+      "CLUSTER_COUNT": 239
+    },
+    {
+      "OPERATOR_NAME": "grafana-operator",
+      "CLUSTER_COUNT": 237
+    },
+    {
+      "OPERATOR_NAME": "cert-manager",
+      "CLUSTER_COUNT": 236
+    },
+    {
+      "OPERATOR_NAME": "openshift-gitops-operator",
+      "CLUSTER_COUNT": 225
+    },
+    {
+      "OPERATOR_NAME": "oadp-operator",
+      "CLUSTER_COUNT": 172
+    },
+    {
+      "OPERATOR_NAME": "cert-manager-operator",
+      "CLUSTER_COUNT": 167
+    },
+    {
+      "OPERATOR_NAME": "loki-operator",
+      "CLUSTER_COUNT": 158
+    },
+    {
+      "OPERATOR_NAME": "metallb-operator",
+      "CLUSTER_COUNT": 156
+    },
+    {
+      "OPERATOR_NAME": "keycloak-operator",
+      "CLUSTER_COUNT": 153
+    },
+    {
+      "OPERATOR_NAME": "local-storage-operator",
+      "CLUSTER_COUNT": 138
+    },
+    {
+      "OPERATOR_NAME": "kubevirt-hyperconverged-operator",
+      "CLUSTER_COUNT": 137
+    },
+    {
+      "OPERATOR_NAME": "strimzi-cluster-operator",
+      "CLUSTER_COUNT": 127
+    },
+    {
+      "OPERATOR_NAME": "cluster-observability-operator",
+      "CLUSTER_COUNT": 126
+    },
+    {
+      "OPERATOR_NAME": "devworkspace-operator",
+      "CLUSTER_COUNT": 121
+    },
+    {
+      "OPERATOR_NAME": "cloudnative-pg",
+      "CLUSTER_COUNT": 120
+    },
+    {
+      "OPERATOR_NAME": "ocs-operator",
+      "CLUSTER_COUNT": 111
+    },
+    {
+      "OPERATOR_NAME": "odf-operator",
+      "CLUSTER_COUNT": 108
+    },
+    {
+      "OPERATOR_NAME": "kubernetes-nmstate-operator",
+      "CLUSTER_COUNT": 104
+    },
+    {
+      "OPERATOR_NAME": "opentelemetry-operator",
+      "CLUSTER_COUNT": 103
+    },
+    {
+      "OPERATOR_NAME": "openshift-pipelines-operator-rh",
+      "CLUSTER_COUNT": 100
+    },
+    {
+      "OPERATOR_NAME": "gitlab-runner-operator",
+      "CLUSTER_COUNT": 99
+    },
+    {
+      "OPERATOR_NAME": "nfd",
+      "CLUSTER_COUNT": 97
+    },
+    {
+      "OPERATOR_NAME": "mcg-operator",
+      "CLUSTER_COUNT": 93
+    },
+    {
+      "OPERATOR_NAME": "odf-csi-addons-operator",
+      "CLUSTER_COUNT": 92
+    },
+    {
+      "OPERATOR_NAME": "rook-ceph-operator",
+      "CLUSTER_COUNT": 90
+    },
+    {
+      "OPERATOR_NAME": "recipe",
+      "CLUSTER_COUNT": 89
+    },
+    {
+      "OPERATOR_NAME": "ocs-client-operator",
+      "CLUSTER_COUNT": 89
+    },
+    {
+      "OPERATOR_NAME": "odf-prometheus-operator",
+      "CLUSTER_COUNT": 89
+    },
+    {
+      "OPERATOR_NAME": "cephcsi-operator",
+      "CLUSTER_COUNT": 88
+    },
+    {
+      "OPERATOR_NAME": "web-terminal",
+      "CLUSTER_COUNT": 84
+    },
+    {
+      "OPERATOR_NAME": "odf-dependencies",
+      "CLUSTER_COUNT": 83
+    },
+    {
+      "OPERATOR_NAME": "lvms-operator",
+      "CLUSTER_COUNT": 79
+    },
+    {
+      "OPERATOR_NAME": "rabbitmq-cluster-operator",
+      "CLUSTER_COUNT": 77
+    },
+    {
+      "OPERATOR_NAME": "elasticsearch-eck-operator-certified",
+      "CLUSTER_COUNT": 73
+    },
+    {
+      "OPERATOR_NAME": "external-secrets-operator",
+      "CLUSTER_COUNT": 73
+    },
+    {
+      "OPERATOR_NAME": "clusterkubedescheduleroperator",
+      "CLUSTER_COUNT": 70
+    },
+    {
+      "OPERATOR_NAME": "elasticsearch-operator",
+      "CLUSTER_COUNT": 64
+    },
+    {
+      "OPERATOR_NAME": "cert-utils-operator",
+      "CLUSTER_COUNT": 62
+    },
+    {
+      "OPERATOR_NAME": "odf-external-snapshotter-operator",
+      "CLUSTER_COUNT": 62
+    },
+    {
+      "OPERATOR_NAME": "custom-metrics-autoscaler",
+      "CLUSTER_COUNT": 62
+    },
+    {
+      "OPERATOR_NAME": "servicemeshoperator3",
+      "CLUSTER_COUNT": 62
+    },
+    {
+      "OPERATOR_NAME": "serverless-operator",
+      "CLUSTER_COUNT": 61
+    },
+    {
+      "OPERATOR_NAME": "kiali-operator",
+      "CLUSTER_COUNT": 59
+    },
+    {
+      "OPERATOR_NAME": "gpu-operator-certified",
+      "CLUSTER_COUNT": 59
+    },
+    {
+      "OPERATOR_NAME": "postgresoperator",
+      "CLUSTER_COUNT": 57
+    },
+    {
+      "OPERATOR_NAME": "redis-operator",
+      "CLUSTER_COUNT": 52
+    },
+    {
+      "OPERATOR_NAME": "prometheusoperator",
+      "CLUSTER_COUNT": 50
+    },
+    {
+      "OPERATOR_NAME": "group-sync-operator",
+      "CLUSTER_COUNT": 49
+    },
+    {
+      "OPERATOR_NAME": "jaeger-operator",
+      "CLUSTER_COUNT": 48
+    }
+  ],
+  "operator_popularity": {
+    "metric_id": "operator_popularity",
+    "denominator": 1978,
+    "ranked": [
+      {
+        "rank": 1,
+        "name": "cluster-logging",
+        "cluster_count": 347,
+        "share": 17.5,
+        "trend": null
+      },
+      {
+        "rank": 2,
+        "name": "argocd-operator",
+        "cluster_count": 239,
+        "share": 12.1,
+        "trend": null
+      },
+      {
+        "rank": 3,
+        "name": "grafana-operator",
+        "cluster_count": 237,
+        "share": 12.0,
+        "trend": null
+      },
+      {
+        "rank": 4,
+        "name": "cert-manager",
+        "cluster_count": 236,
+        "share": 11.9,
+        "trend": null
+      },
+      {
+        "rank": 5,
+        "name": "openshift-gitops-operator",
+        "cluster_count": 225,
+        "share": 11.4,
+        "trend": null
+      },
+      {
+        "rank": 6,
+        "name": "oadp-operator",
+        "cluster_count": 172,
+        "share": 8.7,
+        "trend": null
+      },
+      {
+        "rank": 7,
+        "name": "cert-manager-operator",
+        "cluster_count": 167,
+        "share": 8.4,
+        "trend": "spike"
+      },
+      {
+        "rank": 8,
+        "name": "loki-operator",
+        "cluster_count": 158,
+        "share": 8.0,
+        "trend": null
+      },
+      {
+        "rank": 9,
+        "name": "metallb-operator",
+        "cluster_count": 156,
+        "share": 7.9,
+        "trend": null
+      },
+      {
+        "rank": 10,
+        "name": "keycloak-operator",
+        "cluster_count": 153,
+        "share": 7.7,
+        "trend": null
+      },
+      {
+        "rank": 11,
+        "name": "local-storage-operator",
+        "cluster_count": 138,
+        "share": 7.0,
+        "trend": null
+      },
+      {
+        "rank": 12,
+        "name": "kubevirt-hyperconverged-operator",
+        "cluster_count": 137,
+        "share": 6.9,
+        "trend": null
+      },
+      {
+        "rank": 13,
+        "name": "strimzi-cluster-operator",
+        "cluster_count": 127,
+        "share": 6.4,
+        "trend": null
+      },
+      {
+        "rank": 14,
+        "name": "cluster-observability-operator",
+        "cluster_count": 126,
+        "share": 6.4,
+        "trend": null
+      },
+      {
+        "rank": 15,
+        "name": "devworkspace-operator",
+        "cluster_count": 121,
+        "share": 6.1,
+        "trend": null
+      },
+      {
+        "rank": 16,
+        "name": "cloudnative-pg",
+        "cluster_count": 120,
+        "share": 6.1,
+        "trend": null
+      },
+      {
+        "rank": 17,
+        "name": "ocs-operator",
+        "cluster_count": 111,
+        "share": 5.6,
+        "trend": null
+      },
+      {
+        "rank": 18,
+        "name": "odf-operator",
+        "cluster_count": 108,
+        "share": 5.5,
+        "trend": null
+      },
+      {
+        "rank": 19,
+        "name": "kubernetes-nmstate-operator",
+        "cluster_count": 104,
+        "share": 5.3,
+        "trend": null
+      },
+      {
+        "rank": 20,
+        "name": "opentelemetry-operator",
+        "cluster_count": 103,
+        "share": 5.2,
+        "trend": null
+      },
+      {
+        "rank": 21,
+        "name": "openshift-pipelines-operator-rh",
+        "cluster_count": 100,
+        "share": 5.1,
+        "trend": null
+      },
+      {
+        "rank": 22,
+        "name": "gitlab-runner-operator",
+        "cluster_count": 99,
+        "share": 5.0,
+        "trend": null
+      },
+      {
+        "rank": 23,
+        "name": "nfd",
+        "cluster_count": 97,
+        "share": 4.9,
+        "trend": null
+      },
+      {
+        "rank": 24,
+        "name": "mcg-operator",
+        "cluster_count": 93,
+        "share": 4.7,
+        "trend": null
+      },
+      {
+        "rank": 25,
+        "name": "odf-csi-addons-operator",
+        "cluster_count": 92,
+        "share": 4.7,
+        "trend": null
+      },
+      {
+        "rank": 26,
+        "name": "rook-ceph-operator",
+        "cluster_count": 90,
+        "share": 4.6,
+        "trend": null
+      },
+      {
+        "rank": 27,
+        "name": "recipe",
+        "cluster_count": 89,
+        "share": 4.5,
+        "trend": null
+      },
+      {
+        "rank": 28,
+        "name": "ocs-client-operator",
+        "cluster_count": 89,
+        "share": 4.5,
+        "trend": null
+      },
+      {
+        "rank": 29,
+        "name": "odf-prometheus-operator",
+        "cluster_count": 89,
+        "share": 4.5,
+        "trend": null
+      },
+      {
+        "rank": 30,
+        "name": "cephcsi-operator",
+        "cluster_count": 88,
+        "share": 4.4,
+        "trend": null
+      },
+      {
+        "rank": 31,
+        "name": "web-terminal",
+        "cluster_count": 84,
+        "share": 4.2,
+        "trend": null
+      },
+      {
+        "rank": 32,
+        "name": "odf-dependencies",
+        "cluster_count": 83,
+        "share": 4.2,
+        "trend": null
+      },
+      {
+        "rank": 33,
+        "name": "lvms-operator",
+        "cluster_count": 79,
+        "share": 4.0,
+        "trend": null
+      },
+      {
+        "rank": 34,
+        "name": "rabbitmq-cluster-operator",
+        "cluster_count": 77,
+        "share": 3.9,
+        "trend": null
+      },
+      {
+        "rank": 35,
+        "name": "elasticsearch-eck-operator-certified",
+        "cluster_count": 73,
+        "share": 3.7,
+        "trend": null
+      },
+      {
+        "rank": 36,
+        "name": "external-secrets-operator",
+        "cluster_count": 73,
+        "share": 3.7,
+        "trend": null
+      },
+      {
+        "rank": 37,
+        "name": "clusterkubedescheduleroperator",
+        "cluster_count": 70,
+        "share": 3.5,
+        "trend": "spike"
+      },
+      {
+        "rank": 38,
+        "name": "elasticsearch-operator",
+        "cluster_count": 64,
+        "share": 3.2,
+        "trend": null
+      },
+      {
+        "rank": 39,
+        "name": "cert-utils-operator",
+        "cluster_count": 62,
+        "share": 3.1,
+        "trend": null
+      },
+      {
+        "rank": 40,
+        "name": "odf-external-snapshotter-operator",
+        "cluster_count": 62,
+        "share": 3.1,
+        "trend": "spike"
+      },
+      {
+        "rank": 41,
+        "name": "custom-metrics-autoscaler",
+        "cluster_count": 62,
+        "share": 3.1,
+        "trend": "spike"
+      },
+      {
+        "rank": 42,
+        "name": "servicemeshoperator3",
+        "cluster_count": 62,
+        "share": 3.1,
+        "trend": "spike"
+      },
+      {
+        "rank": 43,
+        "name": "serverless-operator",
+        "cluster_count": 61,
+        "share": 3.1,
+        "trend": null
+      },
+      {
+        "rank": 44,
+        "name": "kiali-operator",
+        "cluster_count": 59,
+        "share": 3.0,
+        "trend": null
+      },
+      {
+        "rank": 45,
+        "name": "gpu-operator-certified",
+        "cluster_count": 59,
+        "share": 3.0,
+        "trend": null
+      },
+      {
+        "rank": 46,
+        "name": "postgresoperator",
+        "cluster_count": 57,
+        "share": 2.9,
+        "trend": null
+      },
+      {
+        "rank": 47,
+        "name": "redis-operator",
+        "cluster_count": 52,
+        "share": 2.6,
+        "trend": null
+      },
+      {
+        "rank": 48,
+        "name": "prometheusoperator",
+        "cluster_count": 50,
+        "share": 2.5,
+        "trend": null
+      },
+      {
+        "rank": 49,
+        "name": "group-sync-operator",
+        "cluster_count": 49,
+        "share": 2.5,
+        "trend": null
+      },
+      {
+        "rank": 50,
+        "name": "jaeger-operator",
+        "cluster_count": 48,
+        "share": 2.4,
+        "trend": null
+      }
+    ],
+    "callout": "Candidates for community packaging focus (share \u2265 5% of active reporting clusters): cluster-logging, argocd-operator, grafana-operator, cert-manager, openshift-gitops-operator, oadp-operator, cert-manager-operator, loki-operator, metallb-operator, keycloak-operator"
+  },
+  "adoption": {
+    "upgrade_flows": [
+      {
+        "source": "4.22",
+        "destination": "5.0",
+        "count": 108,
+        "outcome": "inferred_migration"
+      },
+      {
+        "source": "4.21",
+        "destination": "5.0",
+        "count": 6,
+        "outcome": "inferred_migration"
+      },
+      {
+        "source": "4.17",
+        "destination": "5.0",
+        "count": 2,
+        "outcome": "inferred_migration"
+      },
+      {
+        "source": "4.19",
+        "destination": "5.0",
+        "count": 1,
+        "outcome": "inferred_migration"
+      }
+    ],
+    "metric_id": "eligible_adoption_cohort",
+    "30d": {
+      "cohort_size": 1953,
+      "on_target": 0,
+      "not_observed": 394,
+      "share": 0.0,
+      "cohort_start": "2026-01-01",
+      "days": 30
+    },
+    "60d": {
+      "cohort_size": 1953,
+      "on_target": 0,
+      "not_observed": 389,
+      "share": 0.0,
+      "cohort_start": "2026-01-01",
+      "days": 60
+    },
+    "90d": {
+      "cohort_size": 1953,
+      "on_target": 0,
+      "not_observed": 387,
+      "share": 0.0,
+      "cohort_start": "2026-01-01",
+      "days": 90
+    }
+  },
+  "trends": {
+    "activity_window_days": 28,
+    "newer_major_min": 5,
+    "definition": "Last 12 monthly snapshots (through 2026-12-04): 11 prior month-ends, then the snapshot date. Active = reported a valid OKD version in the prior 28 days. Majors >= 5 count as newer; lower majors as older.",
+    "points": [
+      {
+        "date": "2026-01-31",
+        "versions": [
+          {
+            "version": "4.19",
+            "cluster_count": 384
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 371
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 295
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 213
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 182
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 122
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 105
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 82
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 81
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 60
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 40
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 38
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 16
+          },
+          {
+            "version": "4.22",
+            "cluster_count": 14
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 13
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 11
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2040,
+        "older_clusters": 2040,
+        "newer_clusters": 0,
+        "unclassified_clusters": 0,
+        "older_share": 100.0,
+        "newer_share": 0.0,
+        "cluster_change_from_previous": null
+      },
+      {
+        "date": "2026-02-28",
+        "versions": [
+          {
+            "version": "4.19",
+            "cluster_count": 413
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 328
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 326
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 269
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 156
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 119
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 96
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 80
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 67
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 62
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 39
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 37
+          },
+          {
+            "version": "4.22",
+            "cluster_count": 30
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 16
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 13
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 10
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2074,
+        "older_clusters": 2074,
+        "newer_clusters": 0,
+        "unclassified_clusters": 0,
+        "older_share": 100.0,
+        "newer_share": 0.0,
+        "cluster_change_from_previous": 34
+      },
+      {
+        "date": "2026-03-31",
+        "versions": [
+          {
+            "version": "4.21",
+            "cluster_count": 429
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 393
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 323
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 253
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 148
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 108
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 83
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 70
+          },
+          {
+            "version": "4.22",
+            "cluster_count": 61
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 59
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 44
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 38
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 36
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 18
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 13
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 11
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2100,
+        "older_clusters": 2100,
+        "newer_clusters": 0,
+        "unclassified_clusters": 0,
+        "older_share": 100.0,
+        "newer_share": 0.0,
+        "cluster_change_from_previous": 26
+      },
+      {
+        "date": "2026-04-30",
+        "versions": [
+          {
+            "version": "4.21",
+            "cluster_count": 469
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 362
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 339
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 247
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 148
+          },
+          {
+            "version": "4.22",
+            "cluster_count": 81
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 79
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 75
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 71
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 64
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 50
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 38
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 36
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 17
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 13
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 11
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 6
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 1
+          }
+        ],
+        "active_reporting_clusters": 2115,
+        "older_clusters": 2114,
+        "newer_clusters": 1,
+        "unclassified_clusters": 0,
+        "older_share": 100.0,
+        "newer_share": 0.0,
+        "cluster_change_from_previous": 15
+      },
+      {
+        "date": "2026-05-31",
+        "versions": [
+          {
+            "version": "4.21",
+            "cluster_count": 438
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 335
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 330
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 224
+          },
+          {
+            "version": "4.22",
+            "cluster_count": 160
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 135
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 72
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 72
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 67
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 49
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 45
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 37
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 33
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 18
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 13
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 11
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2060,
+        "older_clusters": 2052,
+        "newer_clusters": 8,
+        "unclassified_clusters": 0,
+        "older_share": 99.6,
+        "newer_share": 0.4,
+        "cluster_change_from_previous": -55
+      },
+      {
+        "date": "2026-06-30",
+        "versions": [
+          {
+            "version": "4.21",
+            "cluster_count": 375
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 334
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 280
+          },
+          {
+            "version": "4.22",
+            "cluster_count": 261
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 213
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 138
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 66
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 65
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 65
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 45
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 40
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 36
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 31
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 19
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 16
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 13
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 7
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2017,
+        "older_clusters": 2001,
+        "newer_clusters": 16,
+        "unclassified_clusters": 0,
+        "older_share": 99.2,
+        "newer_share": 0.8,
+        "cluster_change_from_previous": -43
+      },
+      {
+        "date": "2026-07-31",
+        "versions": [
+          {
+            "version": "4.22",
+            "cluster_count": 338
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 337
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 327
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 244
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 203
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 130
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 66
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 62
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 60
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 44
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 41
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 38
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 30
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 21
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 17
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 13
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 7
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 6
+          }
+        ],
+        "active_reporting_clusters": 1992,
+        "older_clusters": 1971,
+        "newer_clusters": 21,
+        "unclassified_clusters": 0,
+        "older_share": 98.9,
+        "newer_share": 1.1,
+        "cluster_change_from_previous": -25
+      },
+      {
+        "date": "2026-08-31",
+        "versions": [
+          {
+            "version": "4.22",
+            "cluster_count": 555
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 350
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 312
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 217
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 193
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 130
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 67
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 65
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 57
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 35
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 35
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 27
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 24
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 17
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 17
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 12
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 8
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 7
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2133,
+        "older_clusters": 2116,
+        "newer_clusters": 17,
+        "unclassified_clusters": 0,
+        "older_share": 99.2,
+        "newer_share": 0.8,
+        "cluster_change_from_previous": 141
+      },
+      {
+        "date": "2026-09-30",
+        "versions": [
+          {
+            "version": "4.22",
+            "cluster_count": 516
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 300
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 292
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 211
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 184
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 104
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 61
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 59
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 57
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 48
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 36
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 32
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 26
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 18
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 16
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 11
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 7
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 6
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          },
+          {
+            "version": "5.1",
+            "cluster_count": 2
+          }
+        ],
+        "active_reporting_clusters": 1991,
+        "older_clusters": 1932,
+        "newer_clusters": 59,
+        "unclassified_clusters": 0,
+        "older_share": 97.0,
+        "newer_share": 3.0,
+        "cluster_change_from_previous": -142
+      },
+      {
+        "date": "2026-10-31",
+        "versions": [
+          {
+            "version": "4.22",
+            "cluster_count": 541
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 281
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 261
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 190
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 172
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 137
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 101
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 57
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 55
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 48
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 35
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 35
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 24
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 17
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 16
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 10
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 7
+          },
+          {
+            "version": "5.1",
+            "cluster_count": 6
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 5
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2003,
+        "older_clusters": 1860,
+        "newer_clusters": 143,
+        "unclassified_clusters": 0,
+        "older_share": 92.9,
+        "newer_share": 7.1,
+        "cluster_change_from_previous": 12
+      },
+      {
+        "date": "2026-11-30",
+        "versions": [
+          {
+            "version": "4.22",
+            "cluster_count": 525
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 261
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 232
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 231
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 191
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 163
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 105
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 59
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 51
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 47
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 36
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 34
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 23
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 17
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 15
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 9
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 8
+          },
+          {
+            "version": "5.1",
+            "cluster_count": 7
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 5
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 2024,
+        "older_clusters": 1785,
+        "newer_clusters": 239,
+        "unclassified_clusters": 0,
+        "older_share": 88.2,
+        "newer_share": 11.8,
+        "cluster_change_from_previous": 21
+      },
+      {
+        "date": "2026-12-04",
+        "versions": [
+          {
+            "version": "4.22",
+            "cluster_count": 497
+          },
+          {
+            "version": "4.20",
+            "cluster_count": 256
+          },
+          {
+            "version": "5.0",
+            "cluster_count": 234
+          },
+          {
+            "version": "4.21",
+            "cluster_count": 228
+          },
+          {
+            "version": "4.19",
+            "cluster_count": 183
+          },
+          {
+            "version": "4.15",
+            "cluster_count": 160
+          },
+          {
+            "version": "4.18",
+            "cluster_count": 109
+          },
+          {
+            "version": "4.14",
+            "cluster_count": 59
+          },
+          {
+            "version": "4.17",
+            "cluster_count": 52
+          },
+          {
+            "version": "4.13",
+            "cluster_count": 45
+          },
+          {
+            "version": "4.12",
+            "cluster_count": 34
+          },
+          {
+            "version": "4.11",
+            "cluster_count": 34
+          },
+          {
+            "version": "4.10",
+            "cluster_count": 21
+          },
+          {
+            "version": "4.6",
+            "cluster_count": 17
+          },
+          {
+            "version": "4.16",
+            "cluster_count": 14
+          },
+          {
+            "version": "4.7",
+            "cluster_count": 9
+          },
+          {
+            "version": "4.9",
+            "cluster_count": 8
+          },
+          {
+            "version": "5.1",
+            "cluster_count": 7
+          },
+          {
+            "version": "4.5",
+            "cluster_count": 6
+          },
+          {
+            "version": "4.8",
+            "cluster_count": 5
+          }
+        ],
+        "active_reporting_clusters": 1978,
+        "older_clusters": 1737,
+        "newer_clusters": 241,
+        "unclassified_clusters": 0,
+        "older_share": 87.8,
+        "newer_share": 12.2,
+        "cluster_change_from_previous": -46
+      }
+    ],
+    "operator_spikes": [
+      {
+        "name": "cert-manager-operator",
+        "first_count": 69,
+        "last_count": 167,
+        "first_share": 3.4,
+        "last_share": 8.4,
+        "share_gain": 5.5
+      },
+      {
+        "name": "odf-external-snapshotter-operator",
+        "first_count": 21,
+        "last_count": 62,
+        "first_share": 1.0,
+        "last_share": 3.1,
+        "share_gain": 3.1
+      },
+      {
+        "name": "custom-metrics-autoscaler",
+        "first_count": 29,
+        "last_count": 62,
+        "first_share": 1.4,
+        "last_share": 3.1,
+        "share_gain": 2.6
+      },
+      {
+        "name": "clusterkubedescheduleroperator",
+        "first_count": 32,
+        "last_count": 70,
+        "first_share": 1.6,
+        "last_share": 3.5,
+        "share_gain": 2.4
+      },
+      {
+        "name": "servicemeshoperator3",
+        "first_count": 26,
+        "last_count": 62,
+        "first_share": 1.3,
+        "last_share": 3.1,
+        "share_gain": 2.0
+      },
+      {
+        "name": "multicluster-engine",
+        "first_count": 18,
+        "last_count": 38,
+        "first_share": 0.9,
+        "last_share": 1.9,
+        "share_gain": 2.0
+      },
+      {
+        "name": "advanced-cluster-management",
+        "first_count": 17,
+        "last_count": 35,
+        "first_share": 0.8,
+        "last_share": 1.8,
+        "share_gain": 2.0
+      },
+      {
+        "name": "sailoperator",
+        "first_count": 5,
+        "last_count": 29,
+        "first_share": 0.2,
+        "last_share": 1.5,
+        "share_gain": 1.3
+      },
+      {
+        "name": "flux-operator",
+        "first_count": 8,
+        "last_count": 30,
+        "first_share": 0.4,
+        "last_share": 1.5,
+        "share_gain": 1.2
+      },
+      {
+        "name": "dns-operator",
+        "first_count": 3,
+        "last_count": 23,
+        "first_share": 0.1,
+        "last_share": 1.2,
+        "share_gain": 1.2
+      },
+      {
+        "name": "kernel-module-management",
+        "first_count": 3,
+        "last_count": 23,
+        "first_share": 0.1,
+        "last_share": 1.2,
+        "share_gain": 1.2
+      },
+      {
+        "name": "kubernetes-imagepuller-operator",
+        "first_count": 6,
+        "last_count": 21,
+        "first_share": 0.3,
+        "last_share": 1.1,
+        "share_gain": 0.9
+      },
+      {
+        "name": "nvidia-network-operator",
+        "first_count": 2,
+        "last_count": 15,
+        "first_share": 0.1,
+        "last_share": 0.8,
+        "share_gain": 0.9
+      },
+      {
+        "name": "sriov-network-operator",
+        "first_count": 12,
+        "last_count": 24,
+        "first_share": 0.6,
+        "last_share": 1.2,
+        "share_gain": 0.8
+      },
+      {
+        "name": "lightspeed-operator",
+        "first_count": 12,
+        "last_count": 24,
+        "first_share": 0.6,
+        "last_share": 1.2,
+        "share_gain": 0.6
+      },
+      {
+        "name": "aap-operator",
+        "first_count": 11,
+        "last_count": 22,
+        "first_share": 0.5,
+        "last_share": 1.1,
+        "share_gain": 0.6
+      },
+      {
+        "name": "vault-config-operator",
+        "first_count": 10,
+        "last_count": 21,
+        "first_share": 0.5,
+        "last_share": 1.1,
+        "share_gain": 0.6
+      },
+      {
+        "name": "node-healthcheck-operator",
+        "first_count": 7,
+        "last_count": 14,
+        "first_share": 0.3,
+        "last_share": 0.7,
+        "share_gain": 0.4
+      },
+      {
+        "name": "vast-csi-operator",
+        "first_count": 1,
+        "last_count": 8,
+        "first_share": 0.0,
+        "last_share": 0.4,
+        "share_gain": 0.4
+      },
+      {
+        "name": "fence-agents-remediation",
+        "first_count": 1,
+        "last_count": 6,
+        "first_share": 0.0,
+        "last_share": 0.3,
+        "share_gain": 0.3
+      }
+    ],
+    "answers": {
+      "adoption_5x": {
+        "status": "observed",
+        "before_active_reporting_clusters": 2100,
+        "before_date": "2026-03-31",
+        "first_5x_date": "2026-04-30",
+        "end_active_reporting_clusters": 1978,
+        "end_on_5x": 241,
+        "end_on_5x_share": 12.2,
+        "end_date": "2026-12-04",
+        "summary": "Just before 5.x appeared (2026-03-31), 2100 clusters reported. By 2026-12-04, 241 of 1978 were on 5.x (12.2%)."
+      },
+      "older_vs_newer": {
+        "status": "shifting_to_newer",
+        "start_older_share": 100.0,
+        "end_older_share": 87.8,
+        "start_newer_share": 0.0,
+        "end_newer_share": 12.2,
+        "summary": "Older share 100.0% \u2192 87.8%; newer share 0.0% \u2192 12.2%."
+      },
+      "population": {
+        "status": "decreasing",
+        "start": 2040,
+        "end": 1978,
+        "start_date": "2026-01-31",
+        "end_date": "2026-12-04",
+        "summary": "Active reporting clusters 2040 (2026-01-31) \u2192 1978 (2026-12-04)."
+      },
+      "operator_spikes": {
+        "status": "spikes_detected",
+        "count": 20,
+        "operators": [
+          "cert-manager-operator",
+          "odf-external-snapshotter-operator",
+          "custom-metrics-autoscaler",
+          "clusterkubedescheduleroperator",
+          "servicemeshoperator3",
+          "multicluster-engine",
+          "advanced-cluster-management",
+          "sailoperator",
+          "flux-operator",
+          "dns-operator"
+        ],
+        "summary": "20 operator(s) spiked. Largest: cert-manager-operator (3.4% \u2192 8.4%)."
+      }
+    }
+  }
+}

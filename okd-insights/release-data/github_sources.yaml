@@ -1,0 +1,16 @@
+# Approved repositories and rules for GitHub issue health.
+token_env: GITHUB_TOKEN  # optional; unauthenticated also works with lower rate limits
+repos:
+  - okd-project/okd
+release_critical_labels:
+  - blocker
+  - release-blocker
+  - release-critical
+  - critical
+release_critical_milestone_patterns:
+  - "(?i)release"
+  - "(?i)blocker"
+  - "(?i)^4\\.\\d+"
+  - "(?i)^5\\.\\d+"
+jira_key_pattern: "[A-Z][A-Z0-9]+-\\d+"
+jira_browse_base: https://issues.redhat.com/browse

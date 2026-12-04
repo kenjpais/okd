@@ -1,0 +1,8 @@
+# OKD Insights report (Method A Pages publish)
+okd-insights/release-data/data/**
+!okd-insights/release-data/data/telemetry.json
+okd-insights/public/charts/
+okd-insights/public/index.html
+okd-insights/release-data/**/__pycache__/
+okd-insights/release-data/.pytest_cache/
+release-data/.venv/

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-06-30T12:00:00Z",
+  "report_start_utc": "2026-04-01",
+  "report_end_utc": "2026-06-30",
+  "errors": [],
+  "insights": {
+    "opened_in_window": 3,
+    "closed_in_window": 1,
+    "opened": 3,
+    "closed": 1,
+    "net_backlog_change": 2,
+    "net_issue_change": 2,
+    "still_open_from_period": 2,
+    "unlabeled_needs_info_count": 1,
+    "unlabeled_needs_info_share": 33.3,
+    "avg_resolve_days": 5.0,
+    "avg_resolution_days": 5.0,
+    "median_resolution_days": 5.0,
+    "resolved_within_30d_share": 100.0,
+    "n_resolved_with_duration": 1,
+    "open_now": 2,
+    "quarter": {
+      "this_quarter": {
+        "label": "Q2 2026",
+        "partial": false,
+        "start": "2026-04-01",
+        "end": "2026-06-30",
+        "opened": 3,
+        "closed": 1,
+        "net_backlog_change": 2,
+        "still_open_from_period": 2,
+        "unlabeled_needs_info_count": 1,
+        "unlabeled_needs_info_share": 33.3,
+        "avg_resolve_days": 5.0,
+        "n_resolved_with_duration": 1
+      },
+      "previous_quarter": {
+        "label": "Q1 2026",
+        "partial": false,
+        "start": "2026-01-01",
+        "end": "2026-03-31",
+        "opened": 2,
+        "closed": 2,
+        "net_backlog_change": 0,
+        "still_open_from_period": 0,
+        "unlabeled_needs_info_count": 0,
+        "unlabeled_needs_info_share": 0.0,
+        "avg_resolve_days": 8.0,
+        "n_resolved_with_duration": 2
+      }
+    }
+  },
+  "blockers": {
+    "metric_id": "release_critical_issue",
+    "open_count": 1
+  },
+  "cross_links": [
+    {
+      "github_url": "https://github.com/okd-project/okd/issues/101",
+      "github_title": "Release blocker: payload gate flake",
+      "jira_key": "OCPBUGS-12345",
+      "jira_url": "https://issues.redhat.com/browse/OCPBUGS-12345",
+      "jira_summary": "[OCPBUGS-12345] Flake in upgrade job",
+      "release_critical": true
+    }
+  ],
+  "jira": {
+    "OCPBUGS-12345": {
+      "key": "OCPBUGS-12345",
+      "url": "https://issues.redhat.com/browse/OCPBUGS-12345",
+      "summary": "[OCPBUGS-12345] Flake in upgrade job",
+      "status": "Open",
+      "fetch_status": "ok"
+    }
+  },
+  "issues": [
+    {
+      "repo": "okd-project/okd",
+      "number": 101,
+      "url": "https://github.com/okd-project/okd/issues/101",
+      "title": "Release blocker: payload gate flake",
+      "state": "open",
+      "labels": ["blocker", "ci-infra"],
+      "created_at": "2026-05-01T00:00:00Z",
+      "closed_at": null
+    },
+    {
+      "repo": "okd-project/okd",
+      "number": 102,
+      "url": "https://github.com/okd-project/okd/issues/102",
+      "title": "Installer docs gap",
+      "state": "open",
+      "labels": [],
+      "created_at": "2026-04-10T00:00:00Z",
+      "closed_at": null
+    },
+    {
+      "repo": "okd-project/okd",
+      "number": 90,
+      "url": "https://github.com/okd-project/okd/issues/90",
+      "title": "Fixed payload flake",
+      "state": "closed",
+      "labels": ["blocker", "okd"],
+      "created_at": "2026-04-01T00:00:00Z",
+      "closed_at": "2026-04-06T00:00:00Z"
+    }
+  ]
+}

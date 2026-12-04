@@ -1,0 +1,9 @@
+# Line-level reasons (gap_start only): replace the automatic handoff sentence on line_status.
+# Finished-gap Notes on Predictability require gap_end (or gap_start–gap_end inclusive).
+# It does not create a release and it does not add a cross-line gap.
+exceptions:
+  - stream_version: "4.22"
+    gap_start: "2026-09-09"
+    reason: stable updates moved to 5.0
+    owner: release-eng
+    source_url: https://amd64.origin.releases.ci.openshift.org/releasestream/5-scos-stable

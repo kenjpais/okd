@@ -1,0 +1,204 @@
+# Every KPI in the report references one definition ID.
+timezone_display: UTC
+percentile_method: nearest-rank
+
+definitions:
+  - id: regular_stable_release
+    name: Regular stable release
+    plain_english: A stable OKD release on one version line, such as 4.22 or 5.0. On the Summary tab the count uses the previous calendar quarter.
+    denominator: Count of classified regular_stable tags in the previous calendar quarter (Summary) or report window elsewhere.
+    source: OKD release controller stable stream
+    inclusion: Excludes candidate/RC, withdrawn, hotfix, and exceptional rebuild unless override says otherwise.
+    owner: Release Engineering
+
+  - id: release_gap_days
+    name: Release gap (days)
+    plain_english: Calendar days between one accepted stable release and the next accepted stable release on the same version line.
+    denominator: Finished waits between accepted stable releases on the same version line, such as 4.22 or 5.0.
+    source: Stable stream publication timestamps (UTC)
+    inclusion: Per-stream finished gaps only. The unfinished wait is days_since_last_accepted (Summary 5.0 tile). Predictability lists each finished gap with its bar and date. A gap_start-only release_exceptions.yaml row is a line-stop marker for line_status.
+    owner: Release Engineering
+
+  - id: days_since_last_accepted
+    name: Days since last accepted release
+    plain_english: Calendar days from the last accepted regular, patch, or minor release on a version line to the report end date. Summary shows this only as the Days since last 5.0 accepted tile (not as a Release lines column).
+    denominator: One unfinished wait per version line. It is not inserted into the finished-gap median.
+    source: Stable stream publication timestamps (UTC) and the report end date
+    inclusion: Uses the newest accepted release on the active 5.0 line, including one older anchor when the window itself has none. Retired lines are omitted from this tile. Undated tags are excluded.
+    owner: Release Engineering
+
+  - id: acceptance_rate
+    name: Acceptance rate
+    plain_english: How often tags on a stream pass. Accepted ÷ (Accepted + Rejected). On Summary this uses the previous calendar quarter for stable cadence streams. On Streams it uses the full report window per stream (stable, next, CI, nightly, legacy). Not a first-pass test score.
+    denominator: Accepted + Rejected tags on cadence-feeding stable streams in the previous calendar quarter (Summary) or per-stream report window (Streams tab).
+    source: Release controller /api/v1/releasestream/{stream}/tags
+    inclusion: Pending and other non-Accepted/Rejected phases are excluded from the rate. Streams with no tags in the window are omitted from the Streams table.
+    owner: Release Engineering
+
+  - id: job_results
+    name: Job results
+    plain_english: How many times each blocking or informing CI job succeeded, failed, or was unknown on releases in that stream. Shows whether promotion checks are healthy.
+    denominator: Job entries present on fetched release detail objects.
+    source: release detail results.blockingJobs and results.informingJobs
+    inclusion: Collected for stable, next, and legacy streams only. Reflects final listed jobs on fetched payloads, not every Prow attempt.
+    owner: CI / Release Engineering
+
+  - id: release_counts_by_class
+    name: Release counts by class
+    plain_english: How many classified releases shipped in the report window (class names such as regular_stable, minor, hotfix, rejected).
+    denominator: Classified releases in the cadence-feeding stable stream.
+    source: Classification rules + release_overrides.yaml
+    inclusion: unknown class is reported separately. Counts use the full report window, not the previous-quarter Summary tiles.
+    owner: Release Engineering
+
+  - id: rebase_ready_at
+    name: Kubernetes publish time
+    plain_english: The day Kubernetes published that version on GitHub. Shown as Ready in the Kubernetes delivery records on Component Delivery.
+    denominator: One GitHub release page per Kubernetes version found in a stable OKD release.
+    source: https://github.com/kubernetes/kubernetes/releases
+    inclusion: Taken from the Kubernetes GitHub release publish time. The report does not invent a publish time.
+    owner: Release Engineering
+
+  - id: rebase_to_stable_hours
+    name: Rebase-to-stable time
+    plain_english: Days from the Kubernetes publish date to the first accepted stable OKD release that contains that version. Shown on the Component Delivery tab (id kept as *_hours for stability; values are days).
+    denominator: Kubernetes versions whose publish time and first stable release are both known.
+    source: GitHub Kubernetes releases and the stable OKD release image
+    inclusion: Uses historical component history so the first stable release is the real first one, not only the first tag inside the report window. A rejected release does not end the wait.
+    owner: Release Engineering
+
+  - id: scos_ready_at
+    name: CentOS Stream CoreOS build date
+    plain_english: The day written into the CoreOS build name, such as 10.0.20260428-0 for 28 April 2026. Shown as Ready in the SCOS delivery records on Component Delivery.
+    denominator: One build name per CentOS Stream CoreOS version found in a stable OKD release.
+    source: The machine-os version inside the OKD release
+    inclusion: A reviewed row in scos_events.yaml can replace this date. A build name with no date stays blank.
+    owner: Release Engineering
+
+  - id: scos_to_stable_hours
+    name: SCOS-to-stable time
+    plain_english: Days from the CoreOS build date to the first accepted stable OKD release that contains that build. Shown on the Component Delivery tab (id kept as *_hours for stability; values are days).
+    denominator: Builds whose name contains a date and whose first stable release was read.
+    source: The build name inside the stable OKD release
+    inclusion: Uses historical component history so the first stable release is the real first one, not only the first tag inside the report window. A rejected release does not end the wait.
+    owner: Release Engineering
+
+  - id: boot_image_update
+    name: Installer boot image update
+    plain_english: How often openshift/installer changes the boot image file, compared with the RHEL boot image files in the same directory.
+    denominator: Commits to data/data/coreos/scos.json, coreos-rhel-10.json, and coreos-rhel-9.json.
+    source: https://github.com/openshift/installer
+    inclusion: The last update, the days since that update (as of report end), and the days since the update before it. No date is taken from an OKD release tag.
+    owner: Release Engineering
+
+  - id: release_critical_issue
+    name: Release-critical blocker
+    plain_english: An open GitHub issue/PR treated as release-critical (milestone or approved blocker/critical label), optionally linked to a public Jira.
+    denominator: Items selected by github_sources.yaml in the GitHub fetch window.
+    source: GitHub API + public Jira keys
+    inclusion: Selected by milestone or approved blocker/critical labels in github_sources.yaml. Summary shows the open count as of the GitHub fetch end beside open GitHub issues.
+    owner: OKD maintainers
+
+  - id: github_open_issues
+    name: Open GitHub issues
+    plain_english: How many issues are open on okd-project/okd as of the GitHub fetch end date.
+    denominator: Open issues returned by the GitHub fetch (not limited to release-critical).
+    source: GitHub API
+    inclusion: Separate from the release-critical blocker count. As-of date is the GitHub fetch end, which can lag the report end.
+    owner: OKD maintainers
+
+  - id: github_avg_resolve_days
+    name: Average time to close
+    plain_english: Average days from open to close for issues closed this quarter on the Issues tab.
+    denominator: Issues closed in the quarter (through the GitHub fetch end if the quarter is unfinished).
+    source: GitHub
+    inclusion: Open issues are not included. Values follow the GitHub fetch timestamp, which can lag the report end.
+    owner: OKD maintainers
+
+  - id: github_unlabeled_needs_info_share
+    name: Needs triage / unlabeled
+    plain_english: Share of new issues this quarter with no labels or a needs-info label.
+    denominator: Issues opened in the quarter.
+    source: GitHub labels
+    inclusion: needs-info, needs-information, triage/needs-info, triage/needs-information.
+    owner: OKD maintainers
+
+  - id: github_quarter_volume
+    name: Opened / closed
+    plain_english: How many issues were opened and how many were closed this quarter.
+    denominator: Calendar quarter (or through the GitHub fetch end if the quarter is unfinished).
+    source: GitHub
+    inclusion: An issue can open in one quarter and close in another.
+    owner: OKD maintainers
+
+  - id: github_net_backlog_change
+    name: Backlog change
+    plain_english: Whether the backlog grew, shrank, or stayed the same this quarter (opened compared with closed).
+    denominator: Same as opened / closed.
+    source: Derived
+    inclusion: Period change only — not the total open count. Shown in words (grew / shrank / unchanged).
+    owner: OKD maintainers
+
+  - id: github_still_open_from_quarter
+    name: Still open from quarter
+    plain_english: Opened in that quarter and not closed yet as of that quarter’s end (or the GitHub fetch end for the current quarter).
+    denominator: Issues opened in the quarter.
+    source: GitHub
+    inclusion: Based on close date vs period end, so last quarter stays comparable. Shown for this quarter and last quarter side by side — no change column.
+    owner: OKD maintainers
+
+  - id: active_reporting_cluster
+    name: Active reporting cluster
+    plain_english: A cluster with a valid telemetry observation inside the rolling activity window ending on the snapshot date.
+    denominator: Distinct CLUSTER_ID in the activity window (default 28 days).
+    source: Snowflake TELEMETRY_DB.MARTS
+    inclusion: OKD_VERSION IS NOT NULL.
+    owner: Telemetry / Product
+
+  - id: version_snapshot
+    name: Version snapshot
+    plain_english: One latest valid observation per active reporting cluster as of a UTC snapshot time. The table shows the top 4 versions by cluster count and folds the rest into Others.
+    denominator: active_reporting_cluster count at the snapshot.
+    source: Snowflake telemetry
+    inclusion: Top 4 + Others. Shares are rounded and may not display as exactly 100.0%. A failed Snowflake query leaves this section unavailable.
+    owner: Telemetry / Product
+
+  - id: clusters_on_5_0
+    name: Clusters on 5.0
+    plain_english: How many active reporting clusters are on OKD 5.0 right now (from the version snapshot).
+    denominator: active_reporting_cluster count at the snapshot.
+    source: Snowflake version snapshot
+    inclusion: Counts only the 5.0 major.minor bucket. Other 5.x versions appear in the version snapshot only when they rank in the top 4; otherwise they sit in Others.
+    owner: Product / Community
+
+  - id: operator_popularity
+    name: Operator popularity
+    plain_english: How many active reporting clusters successfully run each operator — used to prioritize community packaging.
+    denominator: active_reporting_cluster (or period cluster count when snapshot unavailable).
+    source: TELEMETRY_OPERATOR_SUCCEEDED joined to TELEMETRY
+    inclusion: Rank by cluster count and share. Operators on fewer than 5 clusters are grouped as Other at fetch time. The HTML table shows the top 40 ranks and a Remaining row when more operators exist.
+    owner: Community / Product
+
+  - id: telemetry_trends
+    name: Telemetry trends (12 months)
+    plain_english: Twelve snapshots (11 prior month-ends, then the snapshot date). Shows how active reporting population, older vs 5.x-or-newer mix, and operator spikes changed. A cluster is active if it reported a valid OKD version in the prior activity window (default 28 days).
+    denominator: One point per month-end (plus the snapshot date as the final point); each point uses the rolling activity window.
+    source: Snowflake TELEMETRY_DB.MARTS historical observations
+    inclusion: Rendered from the precomputed trends payload (points, answers, operator_spikes). The HTML does not recalculate shares or spike detection. The final point is the snapshot date, which may not be a month-end.
+    owner: Telemetry / Product
+
+  - id: telemetry_older_newer_share
+    name: Older vs 5.x-or-newer share
+    plain_english: Share of active reporting clusters on majors below 5 (older) versus major 5 or newer. Cards show first month → latest month from trends.answers.
+    denominator: active_reporting_clusters at each trend point.
+    source: Version buckets in the trends points series
+    inclusion: Unclassified versions are excluded from both shares. Values come from the fetch adapter, not from the report HTML.
+    owner: Telemetry / Product
+
+  - id: operator_spike
+    name: Operator spike
+    plain_english: An operator whose cluster count or share rose enough across the 12 trend points to meet the spike threshold (growth factor or share gain with a minimum absolute increase).
+    denominator: Operators observed on any of the 12 trend points.
+    source: TELEMETRY_OPERATOR_SUCCEEDED joined to TELEMETRY, via trends.operator_spikes
+    inclusion: The table shows prior baseline (first-point count/share), current count/share (last point), and share increase. “None detected” when no operator meets the threshold.
+    owner: Community / Product

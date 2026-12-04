@@ -1,0 +1,203 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-06-30T12:00:00Z",
+  "report_start_utc": "2026-04-01",
+  "report_end_utc": "2026-06-30",
+  "source": "https://amd64.origin.releases.ci.openshift.org",
+  "stable_stream": "4-scos-stable",
+  "coverage": [
+    {"stream": "4-scos-stable", "status": "ok", "role": "stable", "feeds_cadence": true, "tags_in_window": 5},
+    {"stream": "4-scos-next", "status": "ok", "role": "next", "feeds_cadence": false, "tags_in_window": 2},
+    {"stream": "4-scos-nightly", "status": "unavailable", "role": "nightly", "error": "stream not found (fixture)", "tags_in_window": 0}
+  ],
+  "streams": {
+    "4-scos-stable": {
+      "stream": "4-scos-stable",
+      "role": "stable",
+      "feeds_cadence": true,
+      "feeds_counts": true,
+      "releases": [
+        {
+          "name": "4.21.0-okd-scos.10",
+          "stream": "4-scos-stable",
+          "phase": "Accepted",
+          "created": "2026-04-17T00:00:00Z",
+          "blockingJobs": {
+            "upgrade": {"state": "Succeeded", "url": "https://example.com/1"},
+            "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/2"}
+          },
+          "informingJobs": {},
+          "upgrades": {"unique_paths_observed": 11, "successful_runs": 15, "failed_runs": 2, "total_runs": 17, "total_paths": 11, "total_successes": 15, "total_failures": 2},
+          "components": [
+            {"name": "Kubernetes", "version": "v1.34.1"},
+            {"name": "CentOS Stream CoreOS", "version": "419.94.202604010000-0"}
+          ],
+          "imageChanges": {"new": 1, "rebuilt": 2, "updated": 3}
+        },
+        {
+          "name": "4.21.0-okd-scos.11",
+          "stream": "4-scos-stable",
+          "phase": "Accepted",
+          "created": "2026-05-07T00:00:00Z",
+          "blockingJobs": {
+            "upgrade": {"state": "Succeeded", "url": "https://example.com/3"},
+            "upgrade-minor": {"state": "Failed", "url": "https://example.com/4"}
+          },
+          "informingJobs": {"e2e": {"state": "Succeeded", "url": "https://example.com/5"}},
+          "upgrades": {"unique_paths_observed": 4, "successful_runs": 5, "failed_runs": 1, "total_runs": 6, "total_paths": 4, "total_successes": 5, "total_failures": 1},
+          "components": [
+            {"name": "Kubernetes", "version": "v1.34.1"},
+            {"name": "CentOS Stream CoreOS", "version": "419.94.202604150000-0"}
+          ],
+          "imageChanges": {"new": 0, "rebuilt": 1, "updated": 4}
+        },
+        {
+          "name": "4.22.0-okd-scos.0",
+          "stream": "4-scos-stable",
+          "phase": "Accepted",
+          "created": "2026-05-11T00:00:00Z",
+          "blockingJobs": {
+            "upgrade": {"state": "Succeeded", "url": "https://example.com/6"},
+            "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/7"}
+          },
+          "informingJobs": {},
+          "upgrades": {"unique_paths_observed": 2, "successful_runs": 2, "failed_runs": 0, "total_runs": 2, "total_paths": 2, "total_successes": 2, "total_failures": 0},
+          "components": [
+            {"name": "Kubernetes", "version": "v1.35.0"},
+            {"name": "CentOS Stream CoreOS", "version": "419.94.202605010000-0"}
+          ],
+          "imageChanges": {"new": 5, "rebuilt": 10, "updated": 20}
+        },
+        {
+          "name": "4.22.0-okd-scos.1",
+          "stream": "4-scos-stable",
+          "phase": "Rejected",
+          "created": "2026-05-16T00:00:00Z",
+          "blockingJobs": {
+            "upgrade": {"state": "Failed", "url": "https://example.com/8"},
+            "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/9"}
+          },
+          "informingJobs": {},
+          "upgrades": {"unique_paths_observed": 1, "successful_runs": 0, "failed_runs": 1, "total_runs": 1, "total_paths": 1, "total_successes": 0, "total_failures": 1},
+          "components": [
+            {"name": "Kubernetes", "version": "v1.35.0"},
+            {"name": "CentOS Stream CoreOS", "version": "419.94.202605010000-0"}
+          ],
+          "imageChanges": {"new": 0, "rebuilt": 0, "updated": 1}
+        },
+        {
+          "name": "4.22.0-okd-scos.2",
+          "stream": "4-scos-stable",
+          "phase": "Accepted",
+          "created": "2026-05-21T00:00:00Z",
+          "blockingJobs": {
+            "upgrade": {"state": "Succeeded", "url": "https://example.com/10"},
+            "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/11"}
+          },
+          "informingJobs": {},
+          "upgrades": {"unique_paths_observed": 3, "successful_runs": 3, "failed_runs": 0, "total_runs": 3, "total_paths": 3, "total_successes": 3, "total_failures": 0},
+          "components": [
+            {"name": "Kubernetes", "version": "v1.35.5"},
+            {"name": "CentOS Stream CoreOS", "version": "419.94.202605200000-0"}
+          ],
+          "imageChanges": {"new": 0, "rebuilt": 2, "updated": 2}
+        }
+      ]
+    },
+    "4-scos-next": {
+      "stream": "4-scos-next",
+      "role": "next",
+      "feeds_cadence": false,
+      "feeds_counts": false,
+      "releases": [
+        {
+          "name": "4.22.0-okd-scos.2",
+          "stream": "4-scos-next",
+          "phase": "Accepted",
+          "created": "2026-05-18T00:00:00Z",
+          "blockingJobs": {"upgrade": {"state": "Succeeded", "url": "https://example.com/n1"}},
+          "informingJobs": {},
+          "upgrades": {"unique_paths_observed": 1, "successful_runs": 1, "failed_runs": 0, "total_runs": 1, "total_paths": 1, "total_successes": 1, "total_failures": 0},
+          "components": [{"name": "Kubernetes", "version": "v1.35.5"}],
+          "imageChanges": {"new": 0, "rebuilt": 0, "updated": 1}
+        },
+        {
+          "name": "4.22.0-okd-scos.3",
+          "stream": "4-scos-next",
+          "phase": "Rejected",
+          "created": "2026-05-25T00:00:00Z",
+          "blockingJobs": {"upgrade": {"state": "Failed", "url": "https://example.com/n2"}},
+          "informingJobs": {},
+          "upgrades": {"unique_paths_observed": 0, "successful_runs": 0, "failed_runs": 0, "total_runs": 0, "total_paths": 0, "total_successes": 0, "total_failures": 0},
+          "components": [{"name": "Kubernetes", "version": "v1.35.5"}],
+          "imageChanges": {"new": 0, "rebuilt": 0, "updated": 0}
+        }
+      ]
+    },
+    "4-scos-nightly": {
+      "stream": "4-scos-nightly",
+      "role": "nightly",
+      "feeds_cadence": false,
+      "feeds_counts": false,
+      "releases": [],
+      "coverage": {"status": "unavailable", "error": "stream not found (fixture)"}
+    }
+  },
+  "releases": [
+    {
+      "name": "4.21.0-okd-scos.10",
+      "stream": "4-scos-stable",
+      "phase": "Accepted",
+      "created": "2026-04-17T00:00:00Z",
+      "blockingJobs": {"upgrade": {"state": "Succeeded", "url": "https://example.com/1"}, "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/2"}},
+      "informingJobs": {},
+      "upgrades": {"unique_paths_observed": 11, "successful_runs": 15, "failed_runs": 2, "total_runs": 17, "total_paths": 11, "total_successes": 15, "total_failures": 2},
+      "components": [{"name": "Kubernetes", "version": "v1.34.1"}, {"name": "CentOS Stream CoreOS", "version": "419.94.202604010000-0"}],
+      "imageChanges": {"new": 1, "rebuilt": 2, "updated": 3}
+    },
+    {
+      "name": "4.21.0-okd-scos.11",
+      "stream": "4-scos-stable",
+      "phase": "Accepted",
+      "created": "2026-05-07T00:00:00Z",
+      "blockingJobs": {"upgrade": {"state": "Succeeded", "url": "https://example.com/3"}, "upgrade-minor": {"state": "Failed", "url": "https://example.com/4"}},
+      "informingJobs": {"e2e": {"state": "Succeeded", "url": "https://example.com/5"}},
+      "upgrades": {"unique_paths_observed": 4, "successful_runs": 5, "failed_runs": 1, "total_runs": 6, "total_paths": 4, "total_successes": 5, "total_failures": 1},
+      "components": [{"name": "Kubernetes", "version": "v1.34.1"}, {"name": "CentOS Stream CoreOS", "version": "419.94.202604150000-0"}],
+      "imageChanges": {"new": 0, "rebuilt": 1, "updated": 4}
+    },
+    {
+      "name": "4.22.0-okd-scos.0",
+      "stream": "4-scos-stable",
+      "phase": "Accepted",
+      "created": "2026-05-11T00:00:00Z",
+      "blockingJobs": {"upgrade": {"state": "Succeeded", "url": "https://example.com/6"}, "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/7"}},
+      "informingJobs": {},
+      "upgrades": {"unique_paths_observed": 2, "successful_runs": 2, "failed_runs": 0, "total_runs": 2, "total_paths": 2, "total_successes": 2, "total_failures": 0},
+      "components": [{"name": "Kubernetes", "version": "v1.35.0"}, {"name": "CentOS Stream CoreOS", "version": "419.94.202605010000-0"}],
+      "imageChanges": {"new": 5, "rebuilt": 10, "updated": 20}
+    },
+    {
+      "name": "4.22.0-okd-scos.1",
+      "stream": "4-scos-stable",
+      "phase": "Rejected",
+      "created": "2026-05-16T00:00:00Z",
+      "blockingJobs": {"upgrade": {"state": "Failed", "url": "https://example.com/8"}, "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/9"}},
+      "informingJobs": {},
+      "upgrades": {"unique_paths_observed": 1, "successful_runs": 0, "failed_runs": 1, "total_runs": 1, "total_paths": 1, "total_successes": 0, "total_failures": 1},
+      "components": [{"name": "Kubernetes", "version": "v1.35.0"}, {"name": "CentOS Stream CoreOS", "version": "419.94.202605010000-0"}],
+      "imageChanges": {"new": 0, "rebuilt": 0, "updated": 1}
+    },
+    {
+      "name": "4.22.0-okd-scos.2",
+      "stream": "4-scos-stable",
+      "phase": "Accepted",
+      "created": "2026-05-21T00:00:00Z",
+      "blockingJobs": {"upgrade": {"state": "Succeeded", "url": "https://example.com/10"}, "upgrade-minor": {"state": "Succeeded", "url": "https://example.com/11"}},
+      "informingJobs": {},
+      "upgrades": {"unique_paths_observed": 3, "successful_runs": 3, "failed_runs": 0, "total_runs": 3, "total_paths": 3, "total_successes": 3, "total_failures": 0},
+      "components": [{"name": "Kubernetes", "version": "v1.35.5"}, {"name": "CentOS Stream CoreOS", "version": "419.94.202605200000-0"}],
+      "imageChanges": {"new": 0, "rebuilt": 2, "updated": 2}
+    }
+  ]
+}

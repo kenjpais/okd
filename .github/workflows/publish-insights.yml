@@ -1,0 +1,96 @@
+name: Publish OKD Insights (GitHub Pages)
+
+on:
+  schedule:
+    # Quarterly at 06:15 UTC on the 1st of Jan / Apr / Jul / Oct
+    - cron: "15 6 1 1,4,7,10 *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "okd-insights/**"
+      - ".github/workflows/publish-insights.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r okd-insights/release-data/requirements.txt
+
+      - name: Install oc
+        run: |
+          curl -fsSL -o /tmp/oc.tgz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz
+          tar -C /usr/local/bin -xzf /tmp/oc.tgz oc
+          oc version --client
+
+      - name: Restore release image cache
+        uses: actions/cache@v4
+        with:
+          path: okd-insights/release-data/data/payload_facts_cache.json
+          key: payload-facts-${{ runner.os }}-v1
+          restore-keys: |
+            payload-facts-${{ runner.os }}-
+
+      - name: Require committed telemetry snapshot
+        run: |
+          if [ ! -f okd-insights/release-data/data/telemetry.json ]; then
+            echo "Missing okd-insights/release-data/data/telemetry.json."
+            echo "Refresh Snowflake locally (SSO), then commit that file:"
+            echo "  cd okd-insights/release-data && python3 fetch_telemetry.py --start-date YYYY-MM-DD --end-date YYYY-MM-DD > data/telemetry.json"
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          doc = json.loads(Path("okd-insights/release-data/data/telemetry.json").read_text())
+          print(f"telemetry snapshot_at={doc.get('snapshot_at')} generated_at={doc.get('generated_at_utc')}")
+          PY
+
+      - name: Generate report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+        run: |
+          mkdir -p okd-insights/public/charts okd-insights/release-data/data
+          cd okd-insights/release-data
+          # Releases + Issues are fetched live. Telemetry comes from the committed snapshot
+          # (no Snowflake service account / SSO in Actions).
+          python run_report.py --preset ytd --skip-telemetry-fetch --output ../public/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: okd-insights/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
