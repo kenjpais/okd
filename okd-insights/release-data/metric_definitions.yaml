@@ -12,17 +12,17 @@ definitions:
     owner: Release Engineering
 
   - id: release_gap_days
-    name: Release gap (days)
+    name: Release wait (days)
     plain_english: Calendar days between one accepted stable release and the next accepted stable release on the same version line.
     denominator: Finished waits between accepted stable releases on the same version line, such as 4.22 or 5.0.
     source: Stable stream publication timestamps (UTC)
-    inclusion: Per-stream finished gaps only. The unfinished wait is days_since_last_accepted (Summary 5.0 tile). Predictability lists each finished gap with its bar and date. A gap_start-only release_exceptions.yaml row is a line-stop marker for line_status.
+    inclusion: Per-stream finished waits only. The unfinished wait is days_since_last_accepted (Summary 5.0 tile). Predictability lists each finished wait with its bar and date. A gap_start-only release_exceptions.yaml row is a line-stop marker for line_status.
     owner: Release Engineering
 
   - id: days_since_last_accepted
     name: Days since last accepted release
     plain_english: Calendar days from the last accepted regular, patch, or minor release on a version line to the report end date. Summary shows this only as the Days since last 5.0 accepted tile (not as a Release lines column).
-    denominator: One unfinished wait per version line. It is not inserted into the finished-gap median.
+    denominator: One unfinished wait per version line. It is not inserted into the finished-wait median.
     source: Stable stream publication timestamps (UTC) and the report end date
     inclusion: Uses the newest accepted release on the active 5.0 line, including one older anchor when the window itself has none. Retired lines are omitted from this tile. Undated tags are excluded.
     owner: Release Engineering

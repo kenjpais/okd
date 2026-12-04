@@ -92,13 +92,13 @@ def main():
         ax.plot(xs, values, marker="o", label=row["version"], color=colors[i % len(colors)])
         ax.axhline(15, color=RED, linestyle="--", linewidth=1, alpha=0.5)
     if plotted:
-        ax.set_xlabel("Gap number (1 = oldest)")
+        ax.set_xlabel("Wait number (1 = oldest)")
         ax.set_ylabel("Days")
         ax.set_title("Finished waits on each version line")
         ax.legend()
     else:
-        ax.text(0.5, 0.5, "No cadence gaps", ha="center", va="center", transform=ax.transAxes)
-        ax.set_title("Regular-stable gaps by version stream")
+        ax.text(0.5, 0.5, "No cadence waits", ha="center", va="center", transform=ax.transAxes)
+        ax.set_title("Regular-stable waits by version stream")
     plt.tight_layout()
     plt.savefig(f"{out}/03_cadence.png", dpi=180)
     plt.close()

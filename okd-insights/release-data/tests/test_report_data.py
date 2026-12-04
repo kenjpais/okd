@@ -1241,7 +1241,7 @@ def test_finished_gaps_table_has_no_note_column(data_full):
     from build_html_report import render_predictability
 
     html = render_predictability(data_full)
-    assert "All finished gaps" in html
+    assert "All finished waits" in html
     assert "<th>Note</th>" not in html
     assert "Explained" not in html
     assert "showTab('blockers')" not in html

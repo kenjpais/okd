@@ -828,7 +828,7 @@ def build_source_health(
 def build_line_status(releases: list[dict], report_end: date, exceptions: list | None = None) -> list[dict]:
     """Per-line finished-gap stats, unfinished wait, and handoff label.
 
-    The unfinished wait is not a finished gap and is not included in P50.
+    The unfinished wait is not a finished wait and is not included in P50.
     """
     exceptions = exceptions or []
     lines = _line_members(releases)

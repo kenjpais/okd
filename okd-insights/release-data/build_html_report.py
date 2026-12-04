@@ -313,8 +313,8 @@ def render_executive(data):
 
     html += '<h2>Release lines' + def_link("release_gap_days") + '</h2>\n'
     html += (
-        '<table>\n<tr><th>Version</th><th>Line</th><th>Finished gaps</th>'
-        '<th>Typical (P50)</th><th>Longest</th><th>Last release</th></tr>\n'
+        '<table>\n<tr><th>Version</th><th>Line</th><th>Finished waits</th>'
+        '<th>Typical P50 (d)</th><th>Longest (d)</th><th>Last release</th></tr>\n'
     )
     for row in data.get("line_status") or []:
         p50 = row.get("p50") if row.get("n") else "n/a"
@@ -359,9 +359,12 @@ def render_predictability(data):
     html = '<div id="predictability" class="section">\n'
     html += '<h2>Per-stream cadence' + def_link("release_gap_days") + '</h2>\n'
     if not c.get("per_stream"):
-        html += unavailable("No regular_stable accepted gaps in window.")
+        html += unavailable("No regular_stable accepted waits in window.")
     else:
-        html += '<table>\n<tr><th>Version</th><th>n</th><th>P50</th><th>P75</th><th>P90</th><th>Average</th><th>% in 7–10d</th><th>&gt;15d</th></tr>\n'
+        html += (
+            '<table>\n<tr><th>Version</th><th>Waits</th><th>P50 (d)</th><th>P75 (d)</th>'
+            '<th>P90 (d)</th><th>Avg (d)</th><th>% in 7–10d</th><th>Count &gt;15d</th></tr>\n'
+        )
         for row in c["per_stream"]:
             html += (
                 f'<tr><td>{esc(row["version"])}</td><td class="num">{esc(row["n"])}</td>'
@@ -372,13 +375,13 @@ def render_predictability(data):
         html += '</table>\n'
         html += img_tag("03_cadence.png", "Release cadence")
 
-    html += '<h2>All finished gaps' + def_link("release_gap_days") + '</h2>\n'
+    html += '<h2>All finished waits' + def_link("release_gap_days") + '</h2>\n'
     html += callout(
         "i",
         "How to read the bar.",
         "The bar fills at 15 days. A wait of 7 to 10 days is the normal band.",
     )
-    html += '<table>\n<tr><th>Version</th><th>Release</th><th>Gap (d)</th><th></th><th>Date</th></tr>\n'
+    html += '<table>\n<tr><th>Version</th><th>Release</th><th>Wait (d)</th><th></th><th>Date</th></tr>\n'
     for g in pred.get("all_gaps") or []:
         gap = g.get("gap_days") or 0
         cls = ' class="danger"' if g.get("over_15") else ""
@@ -694,7 +697,7 @@ def render_lead_times(data):
                 f'<div class="boot-meta">'
                 f'<div>Last update: {esc(fmt_date(row.get("last_update") or ""))}</div>'
                 f'<div>Days since update: {esc(row.get("days_since") if row.get("days_since") is not None else "—")}</div>'
-                f'<div>Previous update gap: {esc(row.get("gap_days") if row.get("gap_days") is not None else "—")} days</div>'
+                f'<div>Previous update wait: {esc(row.get("gap_days") if row.get("gap_days") is not None else "—")} days</div>'
                 f'<div>Updates in window: {esc(row.get("updates_in_window"))}</div>'
                 f'</div>'
                 f'<div class="boot-build">Build: {esc(row.get("build") or "—")}</div>'
