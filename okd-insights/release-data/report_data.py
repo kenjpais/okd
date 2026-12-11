@@ -66,8 +66,17 @@ def telemetry_age_days(snapshot_at: str | date | None, as_of: date | None = None
 
 
 def telemetry_is_stale(snapshot_at: str | date | None, as_of: date | None = None) -> bool:
+    """True when snapshot is older than TELEMETRY_STALE_DAYS, or missing/unparseable."""
     age = telemetry_age_days(snapshot_at, as_of=as_of)
-    return age is not None and age > TELEMETRY_STALE_DAYS
+    if age is None:
+        return True
+    return age > TELEMETRY_STALE_DAYS
+
+
+def fetch_start_covering_previous_quarter(report_start: date, report_end: date) -> date:
+    """Earliest fetch day so Summary previous-quarter tiles are not truncated."""
+    pq_start, _pq_end, _label = previous_calendar_quarter(report_end)
+    return min(report_start, pq_start)
 
 
 def load_and_compute(
@@ -86,13 +95,25 @@ def load_and_compute(
     scos_events = load_scos_events()
     definitions = load_metric_definitions()
 
+    report_start_hint = None
+    if provenance.get("report_start_utc"):
+        try:
+            report_start_hint = date.fromisoformat(str(provenance["report_start_utc"])[:10])
+        except ValueError:
+            report_start_hint = None
+
     stream_stats = {}
     for sid, sdata in streams_map.items():
         enriched = _apply_classification(
             _enrich_releases(sdata.get("releases") or [], is_okd=True, stream=sid),
             overrides,
         )
-        visible = [r for r in enriched if not r.get("anchor_only")]
+        if report_start_hint is not None:
+            _mark_prior_context(enriched, report_start_hint)
+        visible = [
+            r for r in enriched
+            if not r.get("anchor_only") and not r.get("prior_context")
+        ]
         stream_stats[sid] = {
             "stream": sid,
             "role": sdata.get("role", "unknown"),
@@ -100,6 +121,7 @@ def load_and_compute(
             "feeds_counts": bool(sdata.get("feeds_counts")),
             "coverage": sdata.get("coverage") or {},
             "releases": visible,
+            "prior_context": [r for r in enriched if r.get("prior_context")],
             "anchors": [r for r in enriched if r.get("anchor_only")],
             "summary": _compute_summary(visible),
             "job_matrix": _compute_job_matrix(visible),
@@ -108,18 +130,24 @@ def load_and_compute(
 
     cadence_parts = [s for s in stream_stats.values() if s["feeds_cadence"]]
     okd_releases = []
+    prior_context = []
     anchors = []
     for s in cadence_parts:
         okd_releases.extend(s["releases"])
+        prior_context.extend(s.get("prior_context") or [])
         anchors.extend(s["anchors"])
     if not cadence_parts and stable_raw:
         okd_releases = _apply_classification(
             _enrich_releases(stable_raw, is_okd=True), overrides,
         )
+        if report_start_hint is not None:
+            _mark_prior_context(okd_releases, report_start_hint)
+            prior_context = [r for r in okd_releases if r.get("prior_context")]
+            okd_releases = [r for r in okd_releases if not r.get("prior_context")]
 
     _attach_per_stream_cadence(okd_releases)
 
-    date_range = _compute_date_range(okd_releases, provenance)
+    date_range = _compute_date_range(okd_releases + prior_context, provenance)
     okd_summary = _compute_summary(okd_releases)
     okd_cadence = _compute_cadence_by_version(okd_releases)
     okd_monthly = _compute_monthly(okd_releases)
@@ -129,7 +157,7 @@ def load_and_compute(
     history = _apply_classification(_enrich_releases(history_raw, is_okd=True), overrides) if history_raw else []
     scan = raw_okd.get("component_scan") if isinstance(raw_okd, dict) else {}
     published = (raw_okd.get("k8s_published") if isinstance(raw_okd, dict) else None) or {}
-    lead_releases = history or (okd_releases + anchors)
+    lead_releases = history or (okd_releases + prior_context + anchors)
     scan_complete = (scan or {}).get("status") == "ok"
     # Kubernetes ready dates come from GitHub publish times only (no rebase_events.yaml).
     rebase_lead = _finish_lead(_compute_rebase_lead_times(lead_releases, [], published, scan_complete))
@@ -147,8 +175,24 @@ def load_and_compute(
 
     start = date.fromisoformat(date_range["start"])
     end = date.fromisoformat(date_range["end"])
-    line_status = build_line_status(okd_releases + anchors, end, exceptions)
-    executive = _compute_executive_last_quarter(okd_releases, end)
+    line_status = build_line_status(okd_releases + prior_context + anchors, end, exceptions)
+    fetch_start = None
+    if provenance.get("fetch_start_utc"):
+        try:
+            fetch_start = date.fromisoformat(str(provenance["fetch_start_utc"])[:10])
+        except ValueError:
+            fetch_start = None
+    cadence_fetch_failed = any(
+        (s.get("coverage") or {}).get("status") == "unavailable"
+        for s in cadence_parts
+    )
+    executive = _compute_executive_last_quarter(
+        okd_releases + prior_context,
+        end,
+        report_start=start,
+        fetch_start=fetch_start,
+        stream_fetch_failed=cadence_fetch_failed,
+    )
     data_quality = validate_report_inputs(
         raw_okd if isinstance(raw_okd, dict) else None,
         okd_releases,
@@ -230,6 +274,7 @@ def _normalize_okd_doc(raw):
         "generated_at_utc": None,
         "report_start_utc": None,
         "report_end_utc": None,
+        "fetch_start_utc": None,
         "source": None,
     }
     if isinstance(raw, list):
@@ -256,6 +301,7 @@ def _normalize_okd_doc(raw):
         "generated_at_utc": raw.get("generated_at_utc"),
         "report_start_utc": raw.get("report_start_utc"),
         "report_end_utc": raw.get("report_end_utc"),
+        "fetch_start_utc": raw.get("fetch_start_utc"),
         "source": raw.get("source"),
     })
     coverage = raw.get("coverage") or []
@@ -372,6 +418,7 @@ def _enrich_releases(raw, is_okd=True, stream=None):
             "created_date": dt,
             "date_status": date_status,
             "anchor_only": bool(r.get("anchor_only")),
+            "prior_context": bool(r.get("prior_context")),
             "error": r.get("error"),
             "date_source": r.get("date_source"),
             "detail_ok": r.get("detail_ok", True),
@@ -407,6 +454,7 @@ def _attach_per_stream_cadence(releases):
             and r["phase"] == "Accepted"
             and r.get("created_date")
             and not r.get("anchor_only")
+            and not r.get("prior_context")
         ):
             by_ver[r["version"]].append(r)
     for ver, rels in by_ver.items():
@@ -535,7 +583,24 @@ def previous_calendar_quarter(day: date) -> tuple[date, date, str]:
     return start, end, f"Q{q + 1} {year}"
 
 
-def _compute_executive_last_quarter(releases: list[dict], report_end: date) -> dict:
+def _mark_prior_context(releases: list[dict], report_start: date) -> None:
+    """Tag fetch-backfill releases that fall before the display report window."""
+    for r in releases:
+        if (
+            r.get("created_date")
+            and r["created_date"] < report_start
+            and not r.get("anchor_only")
+        ):
+            r["prior_context"] = True
+
+
+def _compute_executive_last_quarter(
+    releases: list[dict],
+    report_end: date,
+    report_start: date | None = None,
+    fetch_start: date | None = None,
+    stream_fetch_failed: bool = False,
+) -> dict:
     """Summary acceptance tiles use the previous calendar quarter (~3 months)."""
     start, end, label = previous_calendar_quarter(report_end)
     windowed = [
@@ -554,6 +619,22 @@ def _compute_executive_last_quarter(releases: list[dict], report_end: date) -> d
         {"version": ver, "count": by_line[ver]}
         for ver in sorted(by_line.keys(), key=version_key)
     ]
+    # Incomplete when a cadence stream failed to list tags, or when the fetch /
+    # legacy data did not cover the full previous quarter (including partial
+    # overlap where only the tail of the quarter is present).
+    needs_prior = report_start is not None and start < report_start
+    if stream_fetch_failed:
+        incomplete = True
+    elif fetch_start is not None:
+        incomplete = fetch_start > start
+    elif needs_prior:
+        prefix = [
+            r for r in releases
+            if r.get("created_date") and start <= r["created_date"] < report_start
+        ]
+        incomplete = not prefix
+    else:
+        incomplete = False
     return {
         "window_start": start.isoformat(),
         "window_end": end.isoformat(),
@@ -564,6 +645,7 @@ def _compute_executive_last_quarter(releases: list[dict], report_end: date) -> d
         "accepted_stable_count": len(accepted_rows),
         "accepted_stable_breakdown": breakdown,
         "accepted_stable_new_line_starts": new_line_starts,
+        "coverage_incomplete": incomplete,
         "metric_id": "accepted_stable_release",
     }
 
@@ -746,7 +828,12 @@ def _line_members(releases: list[dict]) -> dict[str, dict]:
 
 
 def _finished_gaps(members: list[dict]) -> list[int]:
-    in_window = [r for r in members if not r.get("anchor_only") and r.get("created_date")]
+    in_window = [
+        r for r in members
+        if not r.get("anchor_only")
+        and not r.get("prior_context")
+        and r.get("created_date")
+    ]
     in_window.sort(key=lambda r: r["created_date"])
     gaps = []
     for i in range(1, len(in_window)):
@@ -879,7 +966,10 @@ def build_line_status(releases: list[dict], report_end: date, exceptions: list |
     for index, version in enumerate(ordered):
         dated = sorted(lines[version]["dated"], key=lambda r: r["created_date"])
         undated = lines[version]["undated"]
-        in_window = [r for r in dated if not r.get("anchor_only")]
+        in_window = [
+            r for r in dated
+            if not r.get("anchor_only") and not r.get("prior_context")
+        ]
         # Completed release-to-release intervals only (open "days since" excluded).
         gaps = _finished_gaps(dated)
         block = _percentile_block(gaps)

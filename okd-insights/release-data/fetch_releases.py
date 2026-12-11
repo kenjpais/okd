@@ -51,14 +51,22 @@ def discover_stream_ids(base_url: str = BASE_URL) -> list[str]:
 
 def main():
     parser = argparse.ArgumentParser(description="Fetch OKD multi-stream release data")
-    parser.add_argument("--start-date", help="Start date YYYY-MM-DD (default: Jan 1 current year)")
+    parser.add_argument("--start-date", help="Fetch start YYYY-MM-DD (default: Jan 1 current year)")
     parser.add_argument("--end-date", help="End date YYYY-MM-DD (default: today)")
+    parser.add_argument(
+        "--report-start",
+        help="Display report window start YYYY-MM-DD (defaults to --start-date). "
+        "Tags between fetch start and report start are prior-context for Summary tiles.",
+    )
     parser.add_argument("--base-url", default=BASE_URL)
     args = parser.parse_args()
 
     today = datetime.now(timezone.utc).date()
     start_date = date.fromisoformat(args.start_date) if args.start_date else date(today.year, 1, 1)
     end_date = date.fromisoformat(args.end_date) if args.end_date else today
+    report_start = (
+        date.fromisoformat(args.report_start) if args.report_start else start_date
+    )
 
     try:
         stream_ids = discover_stream_ids(args.base_url)
@@ -67,7 +75,9 @@ def main():
         sys.exit(1)
 
     stream_defs = [classify_stream(sid) for sid in stream_ids]
-    print(f"Date range: {start_date} to {end_date}", file=sys.stderr)
+    print(f"Fetch range: {start_date} to {end_date}", file=sys.stderr)
+    if report_start != start_date:
+        print(f"Report window start: {report_start}", file=sys.stderr)
     print(f"Streams: {[s['id'] for s in stream_defs]}", file=sys.stderr)
 
     by_stream: dict = {}
@@ -113,8 +123,9 @@ def main():
     doc = {
         "schema_version": 2,
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "report_start_utc": start_date.isoformat(),
+        "report_start_utc": report_start.isoformat(),
         "report_end_utc": end_date.isoformat(),
+        "fetch_start_utc": start_date.isoformat(),
         "source": args.base_url,
         "stable_stream": stable_id,
         "stable_streams": stable_ids,
@@ -123,11 +134,13 @@ def main():
         "releases": stable_releases,
     }
     print("\n=== Public lead-time dates ===", file=sys.stderr)
+    # Boot-image "updates in window" must use the display report window, not the
+    # expanded fetch start used for previous-quarter Summary tiles.
     attach_public_signals(
         doc,
         stable_ids,
         args.base_url,
-        start_date,
+        report_start,
         end_date,
         os.path.join(SCRIPT_DIR, "data", "payload_facts_cache.json"),
     )

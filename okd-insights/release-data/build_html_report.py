@@ -312,6 +312,15 @@ def render_executive(data):
     )
     html += '</div>\n'
 
+    if exec_sum.get("coverage_incomplete"):
+        html += callout(
+            "w",
+            f"Previous-quarter coverage incomplete ({window_label}).",
+            f"Release fetch did not fully cover {window_label}, so accepted-stable and "
+            "acceptance tiles may under-count. Re-run with a fetch start at or before "
+            f"{esc(exec_sum.get('window_start') or 'the quarter start')}.",
+        )
+
     breakdown = exec_sum.get("accepted_stable_breakdown") or []
     new_line = exec_sum.get("accepted_stable_new_line_starts") or 0
     if breakdown:
@@ -1149,14 +1158,24 @@ def render_telemetry(data):
 
     if t.get("snapshot_stale"):
         age = t.get("snapshot_age_days")
-        snap = t.get("snapshot_at") or "unknown"
+        snap = t.get("snapshot_at")
+        if not snap:
+            detail = (
+                "snapshot_at is missing or unparseable; treated as stale. "
+                "Refresh data/telemetry.json with local Snowflake SSO and commit the public "
+                "aggregate snapshot. The report still publishes with this snapshot."
+            )
+        else:
+            detail = (
+                f"snapshot_at={esc(snap)}"
+                + (f" ({age} days old)." if age is not None else ".")
+                + " Refresh data/telemetry.json with local Snowflake SSO and commit the public "
+                "aggregate snapshot. The report still publishes with this snapshot."
+            )
         html += callout(
             "w",
             "Telemetry snapshot is stale.",
-            f"snapshot_at={esc(snap)}"
-            + (f" ({age} days old)." if age is not None else ".")
-            + " Refresh data/telemetry.json with local Snowflake SSO and commit the public "
-            "aggregate snapshot. The report still publishes with this snapshot.",
+            detail,
         )
 
     html += render_telemetry_trends(t.get("trends") or {})

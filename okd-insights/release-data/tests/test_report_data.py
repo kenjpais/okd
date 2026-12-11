@@ -901,6 +901,170 @@ def test_executive_acceptance_uses_previous_calendar_quarter():
     assert executive["window_label"] == "Q3 2026"
     assert executive["accepted_stable_count"] == 1
     assert executive["acceptance_rate"] == 50.0
+    assert executive["coverage_incomplete"] is False
+
+
+def test_fetch_start_covers_previous_quarter_for_ytd_jan():
+    from report_data import fetch_start_covering_previous_quarter, previous_calendar_quarter
+
+    # YTD in February: report starts Jan 1, previous quarter is Q4 prior year.
+    report_start = date(2027, 1, 1)
+    report_end = date(2027, 2, 15)
+    pq_start, pq_end, label = previous_calendar_quarter(report_end)
+    assert label == "Q4 2026"
+    assert pq_start == date(2026, 10, 1)
+    assert fetch_start_covering_previous_quarter(report_start, report_end) == pq_start
+    # Mid-year YTD: fetch start stays at Jan 1 (already covers Q4? No — prev Q is Q1).
+    # Q2 report end → previous is Q1, which is after Jan 1, so fetch stays Jan 1.
+    assert fetch_start_covering_previous_quarter(
+        date(2026, 1, 1), date(2026, 5, 1)
+    ) == date(2026, 1, 1)
+
+
+def test_executive_uses_prior_context_outside_ytd_window(tmp_path):
+    """Q4 prior-year tags kept as prior_context still feed Summary when report is YTD."""
+    from report_data import load_and_compute
+    from build_html_report import build_html
+
+    doc = {
+        "schema_version": 2,
+        "generated_at_utc": "2027-02-15T00:00:00Z",
+        "report_start_utc": "2027-01-01",
+        "report_end_utc": "2027-02-15",
+        "fetch_start_utc": "2026-10-01",
+        "streams": {
+            "4-scos-stable": {
+                "role": "stable",
+                "feeds_cadence": True,
+                "feeds_counts": True,
+                "coverage": {"status": "ok"},
+                "releases": [
+                    _tag("4.22.0-okd-scos.20", "2026-10-10T00:00:00Z"),
+                    _tag("4.22.0-okd-scos.21", "2026-11-05T00:00:00Z"),
+                    _tag("4.22.0-okd-scos.22", "2026-12-12T00:00:00Z"),
+                    _tag("4.22.0-okd-scos.23", "2027-01-20T00:00:00Z"),
+                ],
+            },
+        },
+    }
+    path = tmp_path / "okd.json"
+    path.write_text(json.dumps(doc))
+    data = load_and_compute(str(path))
+    assert data["date_range"]["start"] == "2027-01-01"
+    # YTD metrics see only Jan+ tags.
+    assert data["okd_summary"]["accepted"] == 1
+    assert sum(data["okd_monthly"]["accepted_stable"]) == 1
+    # Summary previous-quarter tile uses Q4 2026 prior_context (3 accepts).
+    assert data["executive"]["window_label"] == "Q4 2026"
+    assert data["executive"]["accepted_stable_count"] == 3
+    assert data["executive"]["coverage_incomplete"] is False
+    html = build_html(data)
+    assert "Accepted stable releases (Q4 2026)" in html
+    assert "Previous-quarter coverage incomplete" not in html
+
+
+def test_executive_marks_incomplete_when_prior_quarter_missing(tmp_path):
+    from report_data import load_and_compute
+    from build_html_report import build_html
+
+    doc = {
+        "schema_version": 2,
+        "generated_at_utc": "2027-02-15T00:00:00Z",
+        "report_start_utc": "2027-01-01",
+        "report_end_utc": "2027-02-15",
+        "streams": {
+            "4-scos-stable": {
+                "role": "stable",
+                "feeds_cadence": True,
+                "feeds_counts": True,
+                "coverage": {"status": "ok"},
+                "releases": [
+                    _tag("4.22.0-okd-scos.23", "2027-01-20T00:00:00Z"),
+                ],
+            },
+        },
+    }
+    path = tmp_path / "okd.json"
+    path.write_text(json.dumps(doc))
+    data = load_and_compute(str(path))
+    assert data["executive"]["window_label"] == "Q4 2026"
+    assert data["executive"]["accepted_stable_count"] == 0
+    assert data["executive"]["coverage_incomplete"] is True
+    html = build_html(data)
+    assert "Previous-quarter coverage incomplete" in html
+
+
+def test_executive_incomplete_on_partial_quarter_overlap():
+    """Report start mid-quarter without prefix tags under-counts even if tail tags exist."""
+    from report_data import _compute_executive_last_quarter
+
+    releases = [
+        {
+            "phase": "Accepted",
+            "release_class": "regular_stable",
+            "created_date": date(2026, 8, 20),
+            "version": "4.22",
+        },
+        {
+            "phase": "Accepted",
+            "release_class": "regular_stable",
+            "created_date": date(2026, 9, 10),
+            "version": "4.22",
+        },
+    ]
+    # Report starts 15 Aug; previous quarter is Q2… wait, report_end in Q3 → prev is Q2.
+    # Use report_end in Q4 so previous is Q3; report_start mid-Q3.
+    executive = _compute_executive_last_quarter(
+        releases,
+        date(2026, 10, 15),
+        report_start=date(2026, 8, 15),
+    )
+    assert executive["window_label"] == "Q3 2026"
+    assert executive["accepted_stable_count"] == 2
+    assert executive["coverage_incomplete"] is True  # July 1–Aug 14 missing
+
+    covered = _compute_executive_last_quarter(
+        releases
+        + [{
+            "phase": "Accepted",
+            "release_class": "regular_stable",
+            "created_date": date(2026, 7, 8),
+            "version": "4.22",
+        }],
+        date(2026, 10, 15),
+        report_start=date(2026, 8, 15),
+    )
+    assert covered["coverage_incomplete"] is False
+    assert covered["accepted_stable_count"] == 3
+
+    # Explicit fetch_start on quarter start wins even with sparse tags.
+    fetched = _compute_executive_last_quarter(
+        releases,
+        date(2026, 10, 15),
+        report_start=date(2026, 8, 15),
+        fetch_start=date(2026, 7, 1),
+    )
+    assert fetched["coverage_incomplete"] is False
+
+    # Cadence stream fetch failure always flags incomplete (even mid-year YTD).
+    failed = _compute_executive_last_quarter(
+        [],
+        date(2027, 2, 15),
+        report_start=date(2027, 1, 1),
+        fetch_start=date(2026, 10, 1),
+        stream_fetch_failed=True,
+    )
+    assert failed["window_label"] == "Q4 2026"
+    assert failed["coverage_incomplete"] is True
+    midyear_failed = _compute_executive_last_quarter(
+        [],
+        date(2026, 11, 19),
+        report_start=date(2026, 1, 1),
+        fetch_start=date(2026, 1, 1),
+        stream_fetch_failed=True,
+    )
+    assert midyear_failed["window_label"] == "Q3 2026"
+    assert midyear_failed["coverage_incomplete"] is True
 
 
 def test_q3_accepted_stable_includes_minor_and_matches_monthly():
@@ -1013,6 +1177,10 @@ def test_stale_telemetry_warns_but_report_builds(tmp_path, monkeypatch, capsys):
 
     assert telemetry_is_stale("2020-01-01") is True
     assert telemetry_is_stale(date.today().isoformat()) is False
+    # Missing / unparseable snapshot is treated as stale (aligned with workflow warning).
+    assert telemetry_is_stale(None) is True
+    assert telemetry_is_stale("") is True
+    assert telemetry_is_stale("not-a-date") is True
 
     fixture = Path(__file__).resolve().parent / "fixtures"
     data = load_and_compute(
@@ -1031,6 +1199,27 @@ def test_stale_telemetry_warns_but_report_builds(tmp_path, monkeypatch, capsys):
     html = build_html(data)
     assert "Telemetry snapshot is stale" in html
     assert "OKD Insights" in html  # report still generated
+
+
+def test_missing_snapshot_at_marks_telemetry_stale(tmp_path):
+    from report_data import load_and_compute
+    from build_html_report import build_html
+
+    fixture = Path(__file__).resolve().parent / "fixtures"
+    tel_doc = json.loads((fixture / "telemetry.json").read_text())
+    tel_doc.pop("snapshot_at", None)
+    tel_path = tmp_path / "telemetry.json"
+    tel_path.write_text(json.dumps(tel_doc))
+    data = load_and_compute(
+        str(fixture / "okd_releases.json"),
+        str(tel_path),
+        str(fixture / "github_health.json"),
+    )
+    assert data["telemetry"]["snapshot_stale"] is True
+    assert data["telemetry"]["snapshot_age_days"] is None
+    html = build_html(data)
+    assert "Telemetry snapshot is stale" in html
+    assert "missing or unparseable" in html
 
 
 def test_quiet_streams_are_omitted_from_streams_tables(tmp_path):

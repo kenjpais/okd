@@ -106,6 +106,17 @@ def main():
     args = parser.parse_args()
 
     start, end = resolve_date_range(args)
+    # Releases fetch must cover the previous calendar quarter so Summary tiles
+    # (accepted-stable / acceptance rate) are not empty in Jan–Mar YTD builds.
+    sys.path.insert(0, SCRIPT_DIR)
+    from report_data import (  # noqa: E402 — after SCRIPT_DIR is on path
+        TELEMETRY_STALE_DAYS,
+        fetch_start_covering_previous_quarter,
+        telemetry_age_days,
+        telemetry_is_stale,
+    )
+
+    fetch_start = fetch_start_covering_previous_quarter(start, end)
     data_dir = args.data_dir or os.path.join(SCRIPT_DIR, "data")
     if args.offline:
         data_dir = args.data_dir or os.path.join(SCRIPT_DIR, "tests", "fixtures")
@@ -114,14 +125,24 @@ def main():
 
     print("OKD Insights Report Generator", file=sys.stderr)
     print(f"Date range: {start} to {end}", file=sys.stderr)
+    if fetch_start < start:
+        print(
+            f"Release fetch expands to {fetch_start} (covers previous calendar quarter)",
+            file=sys.stderr,
+        )
 
     okd_path = os.path.join(data_dir, "okd_releases.json")
     telemetry_path = os.path.join(data_dir, "telemetry.json")
     github_path = os.path.join(data_dir, "github_health.json")
 
     if not args.skip_fetch:
-        date_args = ["--start-date", start.isoformat(), "--end-date", end.isoformat()]
-        if not run_script("fetch_releases.py", date_args, okd_path, timeout=900):
+        report_date_args = ["--start-date", start.isoformat(), "--end-date", end.isoformat()]
+        release_args = [
+            "--start-date", fetch_start.isoformat(),
+            "--end-date", end.isoformat(),
+            "--report-start", start.isoformat(),
+        ]
+        if not run_script("fetch_releases.py", release_args, okd_path, timeout=900):
             sys.exit(1)
         if args.skip_telemetry_fetch:
             if not os.path.exists(telemetry_path):
@@ -134,23 +155,30 @@ def main():
             print(f"Reusing committed telemetry snapshot: {telemetry_path}", file=sys.stderr)
             try:
                 import json
-                from report_data import TELEMETRY_STALE_DAYS, telemetry_age_days, telemetry_is_stale
 
                 doc = json.loads(open(telemetry_path).read())
                 snap = doc.get("snapshot_at") if isinstance(doc, dict) else None
                 age = telemetry_age_days(snap)
                 if telemetry_is_stale(snap):
-                    print(
-                        f"WARNING: telemetry snapshot_at={snap} is {age} days old "
-                        f"(>{TELEMETRY_STALE_DAYS}). Refresh with local Snowflake SSO. "
-                        "Continuing with the committed snapshot.",
-                        file=sys.stderr,
-                    )
+                    if age is None:
+                        print(
+                            "WARNING: telemetry snapshot_at is missing or unparseable; "
+                            "treating as stale. Refresh with local Snowflake SSO. "
+                            "Continuing with the committed snapshot.",
+                            file=sys.stderr,
+                        )
+                    else:
+                        print(
+                            f"WARNING: telemetry snapshot_at={snap} is {age} days old "
+                            f"(>{TELEMETRY_STALE_DAYS}). Refresh with local Snowflake SSO. "
+                            "Continuing with the committed snapshot.",
+                            file=sys.stderr,
+                        )
             except Exception as exc:  # noqa: BLE001 — warn only; do not fail publish
                 print(f"WARNING: could not check telemetry freshness: {exc}", file=sys.stderr)
-        elif not run_script("fetch_telemetry.py", date_args, telemetry_path):
+        elif not run_script("fetch_telemetry.py", report_date_args, telemetry_path):
             sys.exit(1)
-        if not run_script("fetch_github_health.py", date_args, github_path, timeout=600):
+        if not run_script("fetch_github_health.py", report_date_args, github_path, timeout=600):
             sys.exit(1)
 
     if not os.path.exists(okd_path):
