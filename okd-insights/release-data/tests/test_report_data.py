@@ -6,6 +6,7 @@ import json
 import os
 import sys
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -96,10 +97,13 @@ def test_job_matrix_present(data_public):
     assert any(j["job"] == "upgrade" and j["kind"] == "blocking" for j in jobs)
     assert any(j["job"] == "e2e" and j["kind"] == "informing" for j in jobs)
     upgrade = next(j for j in jobs if j["job"] == "upgrade" and j["kind"] == "blocking")
-    assert upgrade.get("sample_urls")
+    assert upgrade.get("sample_urls")  # still collected for internals; not published
     html = build_html(data_public)
-    assert "<th>Links</th>" in html
-    assert f'href="{upgrade["sample_urls"][0]}"' in html
+    streams_html = html[html.find('id="streams"'):html.find('id="leadtimes"')]
+    assert "<th>Links</th>" not in streams_html
+    assert "prow.ci.openshift.org" not in streams_html
+    assert f'href="{upgrade["sample_urls"][0]}"' not in streams_html
+    assert ">upgrade<" in streams_html or ">upgrade</td>" in streams_html
 
 
 def test_cadence_per_version_not_interleaved(data_public):
@@ -482,7 +486,12 @@ def test_fixture_422_predates_the_recorded_stop(data_public):
     assert row["p50"] == 10
     assert row["days_since_last"] not in row["gaps"]
     assert row["note"] != "stable updates moved to 5.0"
-    assert data_public["accepted_stable_count"] == 3
+    # Fixture: three regular_stable + one minor new-line-start = four accepted stable.
+    assert data_public["accepted_stable_count"] == 4
+    assert any(
+        r["name"] == "4.22.0-okd-scos.0" and r["release_class"] == "minor"
+        for r in data_public["okd_releases"]
+    )
 
 
 def test_rejected_payload_is_not_regular_stable():
@@ -748,7 +757,9 @@ def test_every_stable_stream_keeps_its_own_line(tmp_path):
     start = html.index(">4.22<")
     row = html[start:html.index("</tr>", start)]
     assert "Retired" in row
-    assert "70" not in row
+    # Days since release (70) is shown in the merged cadence table but is not a completed interval.
+    assert lines["4.22"]["days_since_last"] == 70
+    assert 70 not in lines["4.22"]["gaps"]
 
 
 def test_publication_time_fills_a_missing_controller_date():
@@ -875,7 +886,7 @@ def test_executive_acceptance_uses_previous_calendar_quarter():
         },
         {
             "phase": "Rejected",
-            "release_class": "regular_stable",
+            "release_class": "rejected",
             "created_date": date(2026, 8, 20),
             "version": "4.22",
         },
@@ -890,6 +901,136 @@ def test_executive_acceptance_uses_previous_calendar_quarter():
     assert executive["window_label"] == "Q3 2026"
     assert executive["accepted_stable_count"] == 1
     assert executive["acceptance_rate"] == 50.0
+
+
+def test_q3_accepted_stable_includes_minor_and_matches_monthly():
+    """Q3 accepted-stable Summary total includes minor new-line-start; equals monthly sum."""
+    from report_data import (
+        _compute_executive_last_quarter,
+        _compute_monthly,
+        is_accepted_stable,
+    )
+
+    # 4.22: 4 accepted stable; 5.0: 2 including one minor new-line-start → 6.
+    releases = [
+        {"phase": "Accepted", "release_class": "regular_stable", "created_date": date(2026, 7, 8), "version": "4.22", "name": "4.22.0-okd-scos.10"},
+        {"phase": "Accepted", "release_class": "regular_stable", "created_date": date(2026, 7, 22), "version": "4.22", "name": "4.22.0-okd-scos.11"},
+        {"phase": "Accepted", "release_class": "regular_stable", "created_date": date(2026, 8, 5), "version": "4.22", "name": "4.22.0-okd-scos.12"},
+        {"phase": "Accepted", "release_class": "regular_stable", "created_date": date(2026, 8, 19), "version": "4.22", "name": "4.22.0-okd-scos.13"},
+        {"phase": "Accepted", "release_class": "minor", "created_date": date(2026, 9, 2), "version": "5.0", "name": "5.0.0-okd-scos.0"},
+        {"phase": "Accepted", "release_class": "regular_stable", "created_date": date(2026, 9, 16), "version": "5.0", "name": "5.0.0-okd-scos.1"},
+        {"phase": "Rejected", "release_class": "rejected", "created_date": date(2026, 9, 20), "version": "5.0", "name": "5.0.0-okd-scos.2"},
+        {"phase": "Accepted", "release_class": "hotfix", "created_date": date(2026, 9, 25), "version": "5.0", "name": "5.0.0-okd-scos.hotfix.1"},
+    ]
+    assert sum(1 for r in releases if is_accepted_stable(r)) == 6
+    executive = _compute_executive_last_quarter(releases, date(2026, 11, 19))
+    assert executive["window_label"] == "Q3 2026"
+    assert executive["accepted_stable_count"] == 6
+    by_line = {row["version"]: row["count"] for row in executive["accepted_stable_breakdown"]}
+    assert by_line == {"4.22": 4, "5.0": 2}
+    assert executive["accepted_stable_new_line_starts"] == 1
+
+    monthly = _compute_monthly(releases)
+    # Jul–Sep only in this synthetic set.
+    assert sum(monthly["accepted_stable"]) == 6
+    assert sum(monthly["rejected"]) == 1
+    # Hotfix Accepted must not inflate accepted_stable.
+    assert all(not is_accepted_stable(r) for r in releases if r["release_class"] == "hotfix")
+
+
+def test_cadence_target_le_10_and_late_over_15_exclude_open_interval():
+    from report_data import build_line_status, _compute_cadence_by_version, _attach_per_stream_cadence
+
+    releases = [
+        {
+            "name": "5.0.0-okd-scos.0",
+            "version": "5.0",
+            "phase": "Accepted",
+            "release_class": "minor",
+            "created_date": date(2026, 7, 1),
+            "created": "2026-07-01T00:00:00Z",
+        },
+        {
+            "name": "5.0.0-okd-scos.1",
+            "version": "5.0",
+            "phase": "Accepted",
+            "release_class": "regular_stable",
+            "created_date": date(2026, 7, 11),  # 10 days — on target
+            "created": "2026-07-11T00:00:00Z",
+        },
+        {
+            "name": "5.0.0-okd-scos.2",
+            "version": "5.0",
+            "phase": "Accepted",
+            "release_class": "regular_stable",
+            "created_date": date(2026, 7, 26),  # 15 days — not late (>15 required)
+            "created": "2026-07-26T00:00:00Z",
+        },
+        {
+            "name": "5.0.0-okd-scos.3",
+            "version": "5.0",
+            "phase": "Accepted",
+            "release_class": "regular_stable",
+            "created_date": date(2026, 8, 11),  # 16 days — late
+            "created": "2026-08-11T00:00:00Z",
+        },
+    ]
+    _attach_per_stream_cadence(releases)
+    cadence = _compute_cadence_by_version(releases)
+    row = cadence["per_stream"][0]
+    assert sorted(row["values"]) == [10, 15, 16]
+    assert row["pct_le_10"] == round(1 / 3 * 100, 1)  # only 10 qualifies
+    assert row["gaps_over_15"] == 1  # only 16
+
+    lines = {r["version"]: r for r in build_line_status(releases, date(2026, 9, 1))}
+    assert lines["5.0"]["n"] == 3
+    assert lines["5.0"]["pct_le_10"] == round(1 / 3 * 100, 1)
+    assert lines["5.0"]["gaps_over_15"] == 1
+    assert lines["5.0"]["days_since_last"] == (date(2026, 9, 1) - date(2026, 8, 11)).days
+    assert lines["5.0"]["days_since_last"] not in lines["5.0"]["gaps"]
+    assert lines["5.0"]["max"] == 16
+
+
+def test_merged_cadence_table_and_no_summary_release_lines(data_full):
+    html = build_html(data_full)
+    exec_html = html[html.find('id="executive"'):html.find('id="predictability"')]
+    pred = html[html.find('id="predictability"'):html.find('id="streams"')]
+    assert "Release-line cadence and status" in pred
+    assert "Per-stream cadence" not in pred
+    assert "<th>Release line</th>" in pred
+    assert "Days since release" in pred
+    assert "Release lines" not in exec_html
+    assert "Kubernetes published" in html
+    assert "SCOS build date" in html
+    assert "Days to first stable OKD release" in html
+    assert "Installer boot-image cadence" in html
+    assert "does not establish the cause" in html
+
+
+def test_stale_telemetry_warns_but_report_builds(tmp_path, monkeypatch, capsys):
+    from report_data import TELEMETRY_STALE_DAYS, telemetry_is_stale, load_and_compute
+    from build_html_report import build_html
+
+    assert telemetry_is_stale("2020-01-01") is True
+    assert telemetry_is_stale(date.today().isoformat()) is False
+
+    fixture = Path(__file__).resolve().parent / "fixtures"
+    data = load_and_compute(
+        str(fixture / "okd_releases.json"),
+        str(fixture / "telemetry.json"),
+        str(fixture / "github_health.json"),
+    )
+    tel = data["telemetry"]
+    assert tel is not None
+    # Fixture snapshot is old relative to "today" in 2026+ CI/local.
+    if tel.get("snapshot_at"):
+        # Force stale for HTML path.
+        tel["snapshot_stale"] = True
+        tel["snapshot_age_days"] = TELEMETRY_STALE_DAYS + 5
+        tel["snapshot_at"] = "2026-01-01"
+    html = build_html(data)
+    assert "Telemetry snapshot is stale" in html
+    assert "OKD Insights" in html  # report still generated
 
 
 def test_quiet_streams_are_omitted_from_streams_tables(tmp_path):
@@ -1167,21 +1308,23 @@ def test_summary_tab_and_scope_note(data_full):
     assert 'class="delivery-details" open>' not in html
     assert "Generated " in html and "UTC" in html
     assert "Sources: release controller, GitHub, Snowflake" not in html
-    assert "Summary acceptance tiles" in html
+    assert "Summary accepted-stable and acceptance tiles" in html
     assert "Summary days-since-last-5.0 uses the report end" in html
     assert "Summary GitHub tiles and the Issues tab use the GitHub fetch" in html
-    assert "Component Delivery measures first ship ever" in html
+    assert "Kubernetes publication" in html
     assert "Dates display in UTC" in html
     assert "percentiles use nearest-rank" in html
     assert "Component Delivery" in html
     assert 'data-tab="issues"' in html
     assert ">Issues<" in html
     assert 'href="#def-github_open_issues"' in html
-    assert "<th>Last release</th>" in html
     exec_html = html[html.find('id="executive"'):html.find('id="predictability"')]
+    assert "Release lines" not in exec_html
+    assert "Finished waits" not in exec_html
     assert "<th>Days since last</th>" not in exec_html
     assert exec_html.count("<th>Note</th>") == 0
     assert "Days since last 5.0 accepted" in exec_html
+    assert "Cadence is shown separately by release line" in exec_html
     assert "Lead-time status" not in html
     assert "unique_paths_observed" not in html
     assert "Average time to close" in html
@@ -1196,7 +1339,7 @@ def test_summary_tab_and_scope_note(data_full):
     assert "Linked Jira" in html
     assert "No release-critical blockers." not in html
     assert "Release-critical blockers (GitHub as of" in html
-    assert "Accepted regular stable (" in html
+    assert "Accepted stable releases (" in html
     assert "Stable tag acceptance (" in html
     assert "Days since last 5.0 accepted (as of" in html
     assert "Open GitHub issues (as of" in html
@@ -1241,10 +1384,14 @@ def test_finished_gaps_table_has_no_note_column(data_full):
     from build_html_report import render_predictability
 
     html = render_predictability(data_full)
-    assert "All finished waits" in html
+    assert "Release-line cadence and status" in html
+    assert "All completed release-to-release intervals" in html
     assert "<th>Note</th>" not in html
     assert "Explained" not in html
     assert "showTab('blockers')" not in html
+    assert "Completed release-to-release intervals" in html
+    assert "Typical interval (P50 / median)" in html
+    assert "% ≤10 days" in html or "% &le;10 days" in html or "% ≤10 days" in html
 
 
 def test_github_issue_health_layout(data_full):

@@ -2,8 +2,8 @@ name: Publish OKD Insights (GitHub Pages)
 
 on:
   schedule:
-    # Quarterly at 06:15 UTC on the 1st of Jan / Apr / Jul / Oct
-    - cron: "15 6 1 1,4,7,10 *"
+    # Monthly at 06:15 UTC on the 1st
+    - cron: "15 6 1 * *"
   workflow_dispatch:
   push:
     branches: [master]
@@ -61,9 +61,35 @@ jobs:
           fi
           python - <<'PY'
           import json
+          import sys
+          from datetime import date, datetime, timezone
           from pathlib import Path
-          doc = json.loads(Path("okd-insights/release-data/data/telemetry.json").read_text())
-          print(f"telemetry snapshot_at={doc.get('snapshot_at')} generated_at={doc.get('generated_at_utc')}")
+
+          path = Path("okd-insights/release-data/data/telemetry.json")
+          try:
+              doc = json.loads(path.read_text())
+          except json.JSONDecodeError as exc:
+              print(f"ERROR: telemetry.json is invalid JSON: {exc}")
+              sys.exit(1)
+          if not isinstance(doc, dict):
+              print("ERROR: telemetry.json must be a JSON object.")
+              sys.exit(1)
+
+          snapshot = doc.get("snapshot_at") or ""
+          print(f"telemetry snapshot_at={snapshot} generated_at={doc.get('generated_at_utc')}")
+          # Non-blocking stale warning (>35 days). Missing/invalid still fails above.
+          try:
+              snap = date.fromisoformat(str(snapshot)[:10])
+          except ValueError:
+              print("WARNING: telemetry snapshot_at is missing or unparseable; treat as stale.")
+          else:
+              age = (datetime.now(timezone.utc).date() - snap).days
+              if age > 35:
+                  print(
+                      f"WARNING: telemetry snapshot is {age} days old (>{35}). "
+                      "Refresh with local Snowflake SSO and commit data/telemetry.json. "
+                      "Continuing publish with the committed snapshot."
+                  )
           PY
 
       - name: Generate report

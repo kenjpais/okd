@@ -132,6 +132,22 @@ def main():
                 )
                 sys.exit(1)
             print(f"Reusing committed telemetry snapshot: {telemetry_path}", file=sys.stderr)
+            try:
+                import json
+                from report_data import TELEMETRY_STALE_DAYS, telemetry_age_days, telemetry_is_stale
+
+                doc = json.loads(open(telemetry_path).read())
+                snap = doc.get("snapshot_at") if isinstance(doc, dict) else None
+                age = telemetry_age_days(snap)
+                if telemetry_is_stale(snap):
+                    print(
+                        f"WARNING: telemetry snapshot_at={snap} is {age} days old "
+                        f"(>{TELEMETRY_STALE_DAYS}). Refresh with local Snowflake SSO. "
+                        "Continuing with the committed snapshot.",
+                        file=sys.stderr,
+                    )
+            except Exception as exc:  # noqa: BLE001 — warn only; do not fail publish
+                print(f"WARNING: could not check telemetry freshness: {exc}", file=sys.stderr)
         elif not run_script("fetch_telemetry.py", date_args, telemetry_path):
             sys.exit(1)
         if not run_script("fetch_github_health.py", date_args, github_path, timeout=600):

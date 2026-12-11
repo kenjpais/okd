@@ -64,16 +64,18 @@ def main():
     monthly = data["okd_monthly"]
     cadence = data["okd_cadence"]
 
-    # 1. Monthly volume
+    # 1. Monthly accepted-stable volume (same predicate as Summary tile)
     if monthly["months"]:
         fig, ax = plt.subplots(figsize=(7, 3.5))
         x = np.arange(len(monthly["months"]))
-        ax.bar(x, monthly["accepted"], color=GREEN, label="Accepted", width=0.5)
-        ax.bar(x, monthly["rejected"], bottom=monthly["accepted"], color=RED, label="Rejected", width=0.5)
+        accepted_stable = monthly.get("accepted_stable") or monthly.get("accepted") or []
+        rejected = monthly.get("rejected") or []
+        ax.bar(x, accepted_stable, color=GREEN, label="Accepted stable releases", width=0.5)
+        ax.bar(x, rejected, bottom=accepted_stable, color=RED, label="Rejected tags", width=0.5)
         ax.set_xticks(x)
         ax.set_xticklabels(monthly["months"])
         ax.set_ylabel("Releases")
-        ax.set_title(f"OKD Monthly Release Volume ({label})")
+        ax.set_title(f"OKD monthly stable release volume ({label})")
         ax.legend(loc="upper right")
         plt.tight_layout()
         plt.savefig(f"{out}/01_monthly_volume.png", dpi=180)
@@ -90,15 +92,20 @@ def main():
         plotted = True
         xs = list(range(1, len(values) + 1))
         ax.plot(xs, values, marker="o", label=row["version"], color=colors[i % len(colors)])
-        ax.axhline(15, color=RED, linestyle="--", linewidth=1, alpha=0.5)
     if plotted:
-        ax.set_xlabel("Wait number (1 = oldest)")
+        # Draw each threshold once (not once per release line).
+        ax.axhline(10, color=GREEN, linestyle=":", linewidth=1.5, label="Target ≤10 days")
+        ax.axhline(15, color=RED, linestyle="--", linewidth=1.5, label="Late >15 days")
+        ax.set_xlabel("Completed interval number (1 = oldest)")
         ax.set_ylabel("Days")
-        ax.set_title("Finished waits on each version line")
+        ax.set_title("Completed release-to-release intervals by release line")
         ax.legend()
     else:
-        ax.text(0.5, 0.5, "No cadence waits", ha="center", va="center", transform=ax.transAxes)
-        ax.set_title("Regular-stable waits by version stream")
+        ax.text(
+            0.5, 0.5, "No completed release-to-release intervals",
+            ha="center", va="center", transform=ax.transAxes,
+        )
+        ax.set_title("Completed release-to-release intervals by release line")
     plt.tight_layout()
     plt.savefig(f"{out}/03_cadence.png", dpi=180)
     plt.close()

@@ -27,11 +27,12 @@ Snowflake uses the `snow` CLI connection `red_hat_telemetry` (local SSO / extern
 
 ## Success metrics covered
 
-- Per-version finished waits, plus days since the last accepted release
+- Accepted stable releases (regular_stable + minor + patch) for the previous calendar quarter on Summary; monthly chart uses the same predicate
+- Per-line completed release-to-release intervals (YTD), with P50 / average / % ≤10 days / >15 days, plus days since release (open interval excluded from stats)
 - Release counts by class (regular / minor / hotfix / rejected / exceptional)
-- Kubernetes rebase → stable lead time, from the GitHub publish time to the first stable OKD release that contains that version
-- SCOS → stable lead time, from the date in the CoreOS build name to the first stable OKD release that contains that build
-- Installer boot image updates in `scos.json`, compared with the RHEL files `coreos-rhel-10.json` and `coreos-rhel-9.json`
+- Kubernetes publication to first stable OKD release (GitHub publish → first accepted stable containing that version)
+- SCOS build date → first stable OKD release
+- Installer boot-image cadence in `scos.json`, compared with RHEL files `coreos-rhel-10.json` and `coreos-rhel-9.json` (not a general base/node image lifecycle)
 - Release-critical blockers (the narrow label and milestone rule) as a Summary count beside open GitHub issues
 - Stream acceptance on fetched tags, and job results
 - Verified Jira links and a separate triage list on the Issues tab
@@ -62,7 +63,9 @@ run_report.py
 
 A fetch, chart build, or HTML build that fails does not replace the previous output file, and `run_report.py` exits non-zero.
 
-`data/telemetry.json` is tracked in git for quarterly Pages publishes. Other files under `data/` stay gitignored.
+`data/telemetry.json` is tracked in git for **monthly** Pages publishes (local SSO refresh; CI warns if `snapshot_at` is >35 days old). Other files under `data/` stay gitignored. Never commit raw cluster IDs.
+
+Optional future authenticated refresh may attach aggregate `diagnostics` (new / returning / missing cluster counts, version changers, daily valid-observation volume) — never raw IDs.
 
 ## Requirements
 

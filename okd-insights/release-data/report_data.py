@@ -29,12 +29,45 @@ CLASS_ORDER = [
     "regular_stable", "patch", "minor", "hotfix",
     "exceptional_rebuild", "candidate", "release_candidate", "rejected", "unknown",
 ]
+# Accepted stable (aggregate outcome) = Accepted + these classes.
+# "regular_stable" remains the ordinary ongoing subtype; "minor" is new-line-start.
 CADENCE_CLASSES = {"regular_stable", "patch", "minor"}
+ACCEPTED_STABLE_CLASSES = CADENCE_CLASSES
+TELEMETRY_STALE_DAYS = 35
+
+
+def is_accepted_stable(release: dict) -> bool:
+    """Accepted stable release: Accepted phase and regular_stable, minor, or patch."""
+    return (
+        release.get("phase") == "Accepted"
+        and release.get("release_class") in ACCEPTED_STABLE_CLASSES
+    )
 
 
 def utc_today() -> date:
     """Calendar date in UTC — report windows must not follow the local timezone."""
     return datetime.now(timezone.utc).date()
+
+
+def telemetry_age_days(snapshot_at: str | date | None, as_of: date | None = None) -> int | None:
+    """Days between telemetry snapshot_at and as_of (UTC today by default)."""
+    if snapshot_at is None or snapshot_at == "":
+        return None
+    if isinstance(snapshot_at, date) and not isinstance(snapshot_at, datetime):
+        snap = snapshot_at
+    else:
+        text = str(snapshot_at)[:10]
+        try:
+            snap = date.fromisoformat(text)
+        except ValueError:
+            return None
+    end = as_of or utc_today()
+    return (end - snap).days
+
+
+def telemetry_is_stale(snapshot_at: str | date | None, as_of: date | None = None) -> bool:
+    age = telemetry_age_days(snapshot_at, as_of=as_of)
+    return age is not None and age > TELEMETRY_STALE_DAYS
 
 
 def load_and_compute(
@@ -165,10 +198,7 @@ def load_and_compute(
         "stream_acceptance": stream_acceptance,
         "source_health": source_health,
         "stream_coverage": coverage,
-        "accepted_stable_count": sum(
-            1 for r in okd_releases
-            if r["phase"] == "Accepted" and r.get("release_class") == "regular_stable"
-        ),
+        "accepted_stable_count": sum(1 for r in okd_releases if is_accepted_stable(r)),
         "telemetry": telemetry,
         "github": github,
         "data_quality": data_quality,
@@ -513,10 +543,17 @@ def _compute_executive_last_quarter(releases: list[dict], report_end: date) -> d
         if r.get("created_date") and start <= r["created_date"] <= end
     ]
     summary = _compute_summary(windowed)
-    accepted_stable = sum(
-        1 for r in windowed
-        if r.get("phase") == "Accepted" and r.get("release_class") == "regular_stable"
-    )
+    accepted_rows = [r for r in windowed if is_accepted_stable(r)]
+    by_line: dict[str, int] = defaultdict(int)
+    new_line_starts = 0
+    for r in accepted_rows:
+        by_line[str(r.get("version") or "unknown")] += 1
+        if r.get("release_class") == "minor":
+            new_line_starts += 1
+    breakdown = [
+        {"version": ver, "count": by_line[ver]}
+        for ver in sorted(by_line.keys(), key=version_key)
+    ]
     return {
         "window_start": start.isoformat(),
         "window_end": end.isoformat(),
@@ -524,7 +561,10 @@ def _compute_executive_last_quarter(releases: list[dict], report_end: date) -> d
         "acceptance_rate": summary["acceptance_rate"],
         "accepted": summary["accepted"],
         "rejected": summary["rejected"],
-        "accepted_stable_count": accepted_stable,
+        "accepted_stable_count": len(accepted_rows),
+        "accepted_stable_breakdown": breakdown,
+        "accepted_stable_new_line_starts": new_line_starts,
+        "metric_id": "accepted_stable_release",
     }
 
 
@@ -584,11 +624,13 @@ def _compute_cadence_by_version(releases):
         gaps = by_ver[ver]
         all_gaps.extend(gaps)
         block = _percentile_block(gaps)
-        within_target = sum(1 for g in gaps if 7 <= g <= 10)
+        within_target = sum(1 for g in gaps if g <= 10)
         over_15 = sum(1 for g in gaps if g > 15)
         per_stream.append({
             "version": ver,
             **block,
+            "pct_le_10": round(within_target / len(gaps) * 100, 1) if gaps else None,
+            # Legacy alias kept for older callers/tests during transition.
             "pct_within_7_10": round(within_target / len(gaps) * 100, 1) if gaps else None,
             "gaps_over_15": over_15,
             "metric_id": "release_gap_days",
@@ -838,8 +880,11 @@ def build_line_status(releases: list[dict], report_end: date, exceptions: list |
         dated = sorted(lines[version]["dated"], key=lambda r: r["created_date"])
         undated = lines[version]["undated"]
         in_window = [r for r in dated if not r.get("anchor_only")]
+        # Completed release-to-release intervals only (open "days since" excluded).
         gaps = _finished_gaps(dated)
         block = _percentile_block(gaps)
+        within_target = sum(1 for g in gaps if g <= 10)
+        over_15 = sum(1 for g in gaps if g > 15)
         last = dated[-1] if dated else None
         last_date = last["created_date"] if last else None
         days_since = (report_end - last_date).days if last_date else None
@@ -869,7 +914,12 @@ def build_line_status(releases: list[dict], report_end: date, exceptions: list |
             "version": version,
             "n": block["n"],
             "p50": block["p50"],
+            "p75": block["p75"],
+            "p90": block["p90"],
+            "mean": block["mean"],
             "max": block["max"],
+            "pct_le_10": round(within_target / len(gaps) * 100, 1) if gaps else None,
+            "gaps_over_15": over_15,
             "gaps": gaps,
             "days_since_last": days_since,
             "last_release": last["name"] if last else (undated[0]["name"] if undated else None),
@@ -906,7 +956,14 @@ def _dated(releases):
 def _compute_monthly(releases):
     releases = _dated(releases)
     if not releases:
-        return {"months": [], "total": [], "accepted": [], "rejected": [], "cumulative": []}
+        return {
+            "months": [],
+            "total": [],
+            "accepted": [],
+            "accepted_stable": [],
+            "rejected": [],
+            "cumulative": [],
+        }
 
     dates = [r["created_date"] for r in releases]
     start_month = min(dates).replace(day=1)
@@ -921,7 +978,7 @@ def _compute_monthly(releases):
         else:
             current = current.replace(month=current.month + 1)
 
-    month_labels, totals, accepted, rejected = [], [], [], []
+    month_labels, totals, accepted, accepted_stable, rejected = [], [], [], [], []
     for m in months_ordered:
         label = MONTH_NAMES[m.month - 1]
         if len(months_ordered) > 12 or months_ordered[0].year != months_ordered[-1].year:
@@ -932,7 +989,10 @@ def _compute_monthly(releases):
             if r["created_date"].year == m.year and r["created_date"].month == m.month
         ]
         totals.append(len(month_releases))
+        # Legacy: all Accepted phases (any class).
         accepted.append(sum(1 for r in month_releases if r["phase"] == "Accepted"))
+        # Chart / Summary alignment: accepted stable predicate only.
+        accepted_stable.append(sum(1 for r in month_releases if is_accepted_stable(r)))
         rejected.append(sum(1 for r in month_releases if r["phase"] == "Rejected"))
 
     cumulative, running = [], 0
@@ -944,6 +1004,7 @@ def _compute_monthly(releases):
         "months": month_labels,
         "total": totals,
         "accepted": accepted,
+        "accepted_stable": accepted_stable,
         "rejected": rejected,
         "cumulative": cumulative,
     }
@@ -1029,14 +1090,22 @@ def _parse_telemetry(raw):
         }
 
     dr = raw.get("date_range", {})
+    snapshot_at = raw.get("snapshot_at")
+    age_days = telemetry_age_days(snapshot_at)
     result = {
         "date_range": dr,
-        "snapshot_at": raw.get("snapshot_at"),
+        "snapshot_at": snapshot_at,
+        "snapshot_age_days": age_days,
+        "snapshot_stale": telemetry_is_stale(snapshot_at),
         "activity_window_days": raw.get("activity_window_days", 28),
         "adoption": raw.get("adoption"),
         "operator_popularity": raw.get("operator_popularity"),
         "schema_version": raw.get("schema_version"),
         "trends": raw.get("trends"),
+        # Future authenticated refreshes may attach aggregate diagnostics here
+        # (new/returning/missing cluster counts, version changers, daily volume).
+        # Never publish raw cluster IDs.
+        "diagnostics": raw.get("diagnostics"),
     }
 
     dc = raw.get("deployment_count", [])

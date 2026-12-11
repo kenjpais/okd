@@ -237,12 +237,13 @@ def render_scope_note(data) -> str:
 
     body = (
         f"Report window: {report_label} (UTC). "
-        f"Summary acceptance tiles use the previous calendar quarter ({accept_label}). "
+        f"Summary accepted-stable and acceptance tiles use the previous calendar quarter ({accept_label}). "
         f"Summary days-since-last-5.0 uses the report end. "
         f"Summary GitHub tiles and the Issues tab use the GitHub fetch ({gh_span}). "
         f"Telemetry uses {tel_span}. "
-        "Streams and Predictability use the full report window. "
-        "Component Delivery measures first ship ever (historical), not only tags inside the report window. "
+        "Streams and Predictability cadence use the full report window (year to date when built with --preset ytd). "
+        "Component Delivery measures Kubernetes publication (or SCOS build date) to first accepted stable OKD release "
+        "(historical), not merge time or customer rollout. "
         "Telemetry trends are 12 monthly snapshots ending on the telemetry snapshot date."
     )
     if lag_bits:
@@ -279,9 +280,9 @@ def render_executive(data):
     html += '<div class="stats">\n'
     html += stat_tile(
         accepted,
-        f"Accepted regular stable ({window_label})",
+        f"Accepted stable releases ({window_label})",
         "green",
-        "regular_stable_release",
+        "accepted_stable_release",
     )
     html += stat_tile(
         f"{rate}%" if rate is not None else "n/a",
@@ -311,26 +312,25 @@ def render_executive(data):
     )
     html += '</div>\n'
 
-    html += '<h2>Release lines' + def_link("release_gap_days") + '</h2>\n'
-    html += (
-        '<table>\n<tr><th>Version</th><th>Line</th><th>Finished waits</th>'
-        '<th>Typical P50 (d)</th><th>Longest (d)</th><th>Last release</th></tr>\n'
-    )
-    for row in data.get("line_status") or []:
-        p50 = row.get("p50") if row.get("n") else "n/a"
-        longest = row.get("max") if row.get("n") else "n/a"
-        retired = row.get("status") == "replaced"
-        if retired:
-            line = pill("Retired", "b")
-        else:
-            line = esc("Active" if row.get("status") == "active" else (row.get("status") or "Active"))
-        html += (
-            f'<tr><td>{esc(row.get("version"))}</td><td>{line}</td>'
-            f'<td class="num">{esc(row.get("n"))}</td>'
-            f'<td class="num">{esc(p50)}</td><td class="num">{esc(longest)}</td>'
-            f'<td>{esc(row.get("last_release") or "—")}</td></tr>\n'
+    breakdown = exec_sum.get("accepted_stable_breakdown") or []
+    new_line = exec_sum.get("accepted_stable_new_line_starts") or 0
+    if breakdown:
+        parts = [f'{row["version"]}: {row["count"]}' for row in breakdown]
+        detail = "; ".join(parts)
+        if new_line:
+            detail += f". Includes {new_line} new-line-start release{'s' if new_line != 1 else ''}."
+        html += callout(
+            "i",
+            f"Accepted stable releases ({window_label}) by release line.",
+            detail,
         )
-    html += '</table>\n'
+
+    html += callout(
+        "i",
+        "Summary scope.",
+        f"{window_label} volume counts accepted stable releases across all lines. "
+        "Cadence is shown separately by release line, year to date.",
+    )
 
     html += (
         '<h2>Release counts by class (full report window)'
@@ -343,10 +343,13 @@ def render_executive(data):
             f'<tr><td>{esc(row["class"])}</td><td class="num">{esc(row["count"])}</td></tr>\n'
         )
     html += '</table>\n'
-    html += img_tag("01_monthly_volume.png", "Accepted and rejected releases by month")
+    html += img_tag(
+        "01_monthly_volume.png",
+        "OKD monthly stable release volume — accepted stable releases and rejected tags by month",
+    )
 
     html += (
-        '<p class="subtitle">Kubernetes and SCOS delivery waits: '
+        '<p class="subtitle">Kubernetes publication to first stable OKD release: '
         '<a href="#leadtimes" onclick="showTab(\'leadtimes\')">Component Delivery</a>.</p>\n'
     )
     html += '</div>\n'
@@ -354,40 +357,83 @@ def render_executive(data):
 
 
 def render_predictability(data):
-    c = data["okd_cadence"]
     pred = data["predictability"]
+    lines = data.get("line_status") or []
     html = '<div id="predictability" class="section">\n'
-    html += '<h2>Per-stream cadence' + def_link("release_gap_days") + '</h2>\n'
-    if not c.get("per_stream"):
-        html += unavailable("No regular_stable accepted waits in window.")
+    html += '<h2>Release-line cadence and status' + def_link("release_gap_days") + '</h2>\n'
+    html += callout(
+        "i",
+        "Completed release-to-release intervals.",
+        "Each completed interval is the calendar time between consecutive accepted releases "
+        "on the same release line. Days since release is the current open interval and is not "
+        "included in P50, average, P75, P90, % ≤10 days, >15 days, or longest interval. "
+        "All cadence values are year to date for the report window, per release line.",
+    )
+    if not lines:
+        html += unavailable("No release-line cadence data in this window.")
     else:
         html += (
-            '<table>\n<tr><th>Version</th><th>Waits</th><th>P50 (d)</th><th>P75 (d)</th>'
-            '<th>P90 (d)</th><th>Avg (d)</th><th>% in 7–10d</th><th>Count &gt;15d</th></tr>\n'
+            "<table>\n<tr>"
+            "<th>Release line</th><th>Status</th>"
+            "<th>Completed release-to-release intervals</th>"
+            "<th>Typical interval (P50 / median)</th>"
+            "<th>Average</th><th>P75</th><th>P90</th>"
+            "<th>% ≤10 days</th><th>&gt;15 days</th>"
+            "<th>Longest interval</th>"
+            "<th>Most recent release</th><th>Days since release</th>"
+            "</tr>\n"
         )
-        for row in c["per_stream"]:
+        for row in lines:
+            retired = row.get("status") == "replaced"
+            if retired:
+                status = pill("Retired", "b")
+            else:
+                status = esc(
+                    "Active" if row.get("status") == "active" else (row.get("status") or "Active")
+                )
+            n = row.get("n") or 0
+            p50 = row.get("p50") if n else "n/a"
+            mean = row.get("mean") if n else "n/a"
+            p75 = row.get("p75") if n else "n/a"
+            p90 = row.get("p90") if n else "n/a"
+            pct = row.get("pct_le_10") if n else "n/a"
+            over = row.get("gaps_over_15") if n else "n/a"
+            longest = row.get("max") if n else "n/a"
+            days_since = row.get("days_since_last")
+            days_cell = days_since if days_since is not None else "—"
             html += (
-                f'<tr><td>{esc(row["version"])}</td><td class="num">{esc(row["n"])}</td>'
-                f'<td class="num">{esc(row["p50"])}</td><td class="num">{esc(row["p75"])}</td><td class="num">{esc(row["p90"])}</td>'
-                f'<td class="num">{esc(row["mean"])}</td><td class="num">{esc(row["pct_within_7_10"])}</td>'
-                f'<td class="num">{esc(row["gaps_over_15"])}</td></tr>\n'
+                f'<tr><td>{esc(row.get("version"))}</td><td>{status}</td>'
+                f'<td class="num">{esc(n)}</td>'
+                f'<td class="num">{esc(p50)}</td><td class="num">{esc(mean)}</td>'
+                f'<td class="num">{esc(p75)}</td><td class="num">{esc(p90)}</td>'
+                f'<td class="num">{esc(pct)}</td><td class="num">{esc(over)}</td>'
+                f'<td class="num">{esc(longest)}</td>'
+                f'<td>{esc(row.get("last_release") or "—")}</td>'
+                f'<td class="num">{esc(days_cell)}</td></tr>\n'
             )
         html += '</table>\n'
-        html += img_tag("03_cadence.png", "Release cadence")
+        html += img_tag(
+            "03_cadence.png",
+            "Completed release-to-release intervals by release line with target ≤10 days and late >15 days thresholds",
+        )
 
-    html += '<h2>All finished waits' + def_link("release_gap_days") + '</h2>\n'
+    html += '<h2>All completed release-to-release intervals' + def_link("release_gap_days") + '</h2>\n'
     html += callout(
         "i",
         "How to read the bar.",
-        "The bar fills at 15 days. A wait of 7 to 10 days is the normal band.",
+        "The bar fills at 15 days. Intervals of 10 days or fewer meet the target. "
+        "Intervals longer than 15 days are late.",
     )
-    html += '<table>\n<tr><th>Version</th><th>Release</th><th>Wait (d)</th><th></th><th>Date</th></tr>\n'
+    html += (
+        '<table>\n<tr><th>Release line</th><th>Release</th>'
+        '<th>Interval (d)</th><th></th><th>Date</th></tr>\n'
+    )
     for g in pred.get("all_gaps") or []:
         gap = g.get("gap_days") or 0
         cls = ' class="danger"' if g.get("over_15") else ""
         if isinstance(gap, (int, float)) and gap > 15:
             kind = "meter-bad"
-        elif isinstance(gap, (int, float)) and 7 <= gap <= 10:
+        elif isinstance(gap, (int, float)) and gap <= 10:
             kind = "meter-ok"
         else:
             kind = "meter-info"
@@ -484,22 +530,14 @@ def render_streams(data):
                 html += f'<h3>{esc(s["stream"])}</h3>\n'
                 html += (
                     '<table>\n<tr><th>Kind</th><th>Job</th><th>Succeeded</th>'
-                    '<th>Failed</th><th>Unknown</th><th>Links</th></tr>\n'
+                    '<th>Failed</th><th>Unknown</th></tr>\n'
                 )
                 for j in jobs:
-                    urls = [u for u in (j.get("sample_urls") or []) if u]
-                    if urls:
-                        job_cell = f'<a href="{esc(urls[0])}">{esc(j["job"])}</a>'
-                        links_cell = " ".join(
-                            f'<a href="{esc(u)}">{i}</a>' for i, u in enumerate(urls, start=1)
-                        )
-                    else:
-                        job_cell = esc(j["job"])
-                        links_cell = "—"
+                    # Job names are plain text — Prow/job-result links expire and may not be public.
                     html += (
-                        f'<tr><td>{esc(j["kind"])}</td><td>{job_cell}</td>'
+                        f'<tr><td>{esc(j["kind"])}</td><td>{esc(j["job"])}</td>'
                         f'<td class="num">{esc(j["succeeded"])}</td><td class="num">{esc(j["failed"])}</td>'
-                        f'<td class="num">{esc(j["unknown"])}</td><td>{links_cell}</td></tr>\n'
+                        f'<td class="num">{esc(j["unknown"])}</td></tr>\n'
                     )
                 html += '</table>\n'
 
@@ -555,6 +593,9 @@ def _lead_table(
     label_key: str,
     rows: list[dict] | None = None,
     ready_metric_id: str = "",
+    ready_heading: str = "Ready",
+    days_heading: str = "Days",
+    first_stable_date_heading: str = "First stable date",
 ) -> str:
     """Full-history table for audit. Provenance links stay on the version/source note path."""
     html = ""
@@ -562,9 +603,11 @@ def _lead_table(
     if not use_rows and block.get("status") == "unavailable":
         return unavailable(block.get("reason") or "No releases")
     html += (
-        f"<table>\n<tr><th>Version</th><th>Ready{def_link(ready_metric_id)}</th>"
+        f"<table>\n<tr><th>Version</th>"
+        f"<th>{esc(ready_heading)}{def_link(ready_metric_id)}</th>"
         "<th>First stable release</th>"
-        "<th>Release date</th><th>Days</th><th>Note</th></tr>\n"
+        f"<th>{esc(first_stable_date_heading)}</th>"
+        f"<th>{esc(days_heading)}</th><th>Note</th></tr>\n"
     )
     for row in use_rows:
         days = row.get("days_to_stable")
@@ -602,8 +645,12 @@ def render_lead_times(data):
     html += "<h2>Component Delivery</h2>\n"
     html += (
         '<p class="delivery-intro">'
-        "This tab measures how long it takes for a new Kubernetes version or a new SCOS build "
-        "to appear in an accepted stable OKD release."
+        "<b>Kubernetes publication to first stable OKD release</b> measures calendar days from "
+        "the Kubernetes publish date on GitHub to the first accepted stable OKD release that "
+        "contains that Kubernetes version. It does not measure source merge time, development "
+        "duration, or customer rollout / observed cluster adoption. "
+        "SCOS uses a separate clock from the CoreOS build-name date to the same kind of first "
+        "accepted stable OKD release."
         "</p>\n"
     )
     html += (
@@ -611,10 +658,10 @@ def render_lead_times(data):
         "<summary>How this is measured</summary>"
         "<p>"
         "There are two separate clocks. "
-        "For Kubernetes, the wait starts when that version is published on GitHub. "
-        "For SCOS, the wait starts on the date written into the CoreOS build name. "
+        "For Kubernetes, the interval starts when that version is published on GitHub. "
+        "For SCOS, the interval starts on the date written into the CoreOS build name. "
         "Both end at the first accepted stable OKD release that includes that component. "
-        "Rejected releases do not end the wait. "
+        "Rejected releases do not end the interval. "
         "Historical records may be used so the first stable release is the real first one, "
         "not only the first tag inside this report window."
         "</p></details>\n"
@@ -687,6 +734,14 @@ def render_lead_times(data):
 
     # Installer boot images
     html += "<h2>Installer boot images" + def_link("boot_image_update") + "</h2>\n"
+    html += callout(
+        "i",
+        "Installer boot-image cadence.",
+        "This section tracks update timing in openshift/installer boot-image manifest files. "
+        "It compares the OKD SCOS boot-image file with the RHEL boot-image files in the same "
+        "directory. It is an installer boot-image cadence signal, not a general base-image or "
+        "node-image lifecycle metric.",
+    )
     if boot.get("status") == "unavailable" or not boot.get("rows"):
         html += unavailable(boot.get("reason") or "Installer boot image history has not been fetched.")
     else:
@@ -740,7 +795,13 @@ def render_lead_times(data):
         "<summary>View all Kubernetes delivery records</summary>\n"
     )
     html += _lead_table(
-        rebase, "rebase_ready_at_utc", "kubernetes_version", ready_metric_id="rebase_ready_at"
+        rebase,
+        "rebase_ready_at_utc",
+        "kubernetes_version",
+        ready_metric_id="rebase_ready_at",
+        ready_heading="Kubernetes published",
+        days_heading="Days to first stable OKD release",
+        first_stable_date_heading="First stable date",
     )
     html += "</details>\n"
     html += (
@@ -748,7 +809,13 @@ def render_lead_times(data):
         "<summary>View all SCOS delivery records</summary>\n"
     )
     html += _lead_table(
-        scos, "scos_ready_at_utc", "scos_build", ready_metric_id="scos_ready_at"
+        scos,
+        "scos_ready_at_utc",
+        "scos_build",
+        ready_metric_id="scos_ready_at",
+        ready_heading="SCOS build date",
+        days_heading="Days to first stable OKD release",
+        first_stable_date_heading="First stable date",
     )
     html += "</details>\n"
 
@@ -954,6 +1021,13 @@ def render_telemetry_trends(trends) -> str:
     window = trends.get("activity_window_days") or 28
     end_label = fmt_date(end_iso) if end_iso else "the snapshot date"
     html += callout(
+        "w",
+        "How to read active reporting clusters.",
+        "Active reporting clusters are clusters with a valid OKD-version observation in the "
+        f"previous {window} days. A change can reflect real cluster population, reporting "
+        "coverage, delayed ingestion, or query/filter changes; it does not establish the cause.",
+    )
+    html += callout(
         "i",
         "How is it changing?",
         f"Last 12 monthly snapshots (through {end_label}). "
@@ -1072,6 +1146,18 @@ def render_telemetry(data):
         )
         html += '</div>\n'
         return html
+
+    if t.get("snapshot_stale"):
+        age = t.get("snapshot_age_days")
+        snap = t.get("snapshot_at") or "unknown"
+        html += callout(
+            "w",
+            "Telemetry snapshot is stale.",
+            f"snapshot_at={esc(snap)}"
+            + (f" ({age} days old)." if age is not None else ".")
+            + " Refresh data/telemetry.json with local Snowflake SSO and commit the public "
+            "aggregate snapshot. The report still publishes with this snapshot.",
+        )
 
     html += render_telemetry_trends(t.get("trends") or {})
 

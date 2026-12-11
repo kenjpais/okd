@@ -3,26 +3,34 @@ timezone_display: UTC
 percentile_method: nearest-rank
 
 definitions:
+  - id: accepted_stable_release
+    name: Accepted stable release
+    plain_english: Aggregate outcome — an Accepted tag on a cadence-feeding stable stream classified as regular_stable, minor, or patch. Summary counts these for the previous calendar quarter (for example Accepted stable releases (Q3 2026)).
+    denominator: Accepted + class in {regular_stable, minor, patch} on cadence-feeding stable streams in the previous calendar quarter (Summary) or matching months on the monthly chart.
+    source: OKD release controller stable stream + classification rules
+    inclusion: Includes new-line-start tags that remain classified as minor (for example 5.0.0-okd-scos.0). Excludes Rejected tags, hotfixes, exceptional rebuilds, candidates, and RCs unless an override changes the class. Distinct from the regular_stable subtype below.
+    owner: Release Engineering
+
   - id: regular_stable_release
     name: Regular stable release
-    plain_english: A stable OKD release on one version line, such as 4.22 or 5.0. On the Summary tab the count uses the previous calendar quarter.
-    denominator: Count of classified regular_stable tags in the previous calendar quarter (Summary) or report window elsewhere.
-    source: OKD release controller stable stream
-    inclusion: Excludes candidate/RC, withdrawn, hotfix, and exceptional rebuild unless override says otherwise.
+    plain_english: Ordinary ongoing release subtype on a version line after the line has started — not the aggregate Summary count. New-line-start tags such as 5.0.0-okd-scos.0 stay classified as minor.
+    denominator: Tags classified regular_stable (Accepted and not minor/patch/hotfix/RC/EC/rebuild).
+    source: Classification rules + release_overrides.yaml
+    inclusion: Useful in Release counts by class and detailed tables. The Summary tile uses accepted_stable_release instead.
     owner: Release Engineering
 
   - id: release_gap_days
-    name: Release wait (days)
-    plain_english: Calendar days between one accepted stable release and the next accepted stable release on the same version line.
-    denominator: Finished waits between accepted stable releases on the same version line, such as 4.22 or 5.0.
+    name: Completed release-to-release interval (days)
+    plain_english: Calendar days between consecutive accepted releases on the same release line (completed release-to-release interval). Typical interval is the P50 / median; Average is the arithmetic mean. Target rate is % ≤10 days; late count is intervals >15 days.
+    denominator: Completed intervals between accepted releases on the same version line in the report window (year to date when built with --preset ytd).
     source: Stable stream publication timestamps (UTC)
-    inclusion: Per-stream finished waits only. The unfinished wait is days_since_last_accepted (Summary 5.0 tile). Predictability lists each finished wait with its bar and date. A gap_start-only release_exceptions.yaml row is a line-stop marker for line_status.
+    inclusion: Days since release (open interval) is shown separately and is not included in P50, average, P75, P90, % ≤10 days, >15 days, or longest interval. A gap_start-only release_exceptions.yaml row is a line-stop marker for line status.
     owner: Release Engineering
 
   - id: days_since_last_accepted
     name: Days since last accepted release
     plain_english: Calendar days from the last accepted regular, patch, or minor release on a version line to the report end date. Summary shows this only as the Days since last 5.0 accepted tile (not as a Release lines column).
-    denominator: One unfinished wait per version line. It is not inserted into the finished-wait median.
+    denominator: One open interval (days since release) per version line. It is not inserted into completed-interval P50 / average / longest.
     source: Stable stream publication timestamps (UTC) and the report end date
     inclusion: Uses the newest accepted release on the active 5.0 line, including one older anchor when the window itself has none. Retired lines are omitted from this tile. Undated tags are excluded.
     owner: Release Engineering
@@ -52,40 +60,40 @@ definitions:
     owner: Release Engineering
 
   - id: rebase_ready_at
-    name: Kubernetes publish time
-    plain_english: The day Kubernetes published that version on GitHub. Shown as Ready in the Kubernetes delivery records on Component Delivery.
+    name: Kubernetes published
+    plain_english: The day Kubernetes published that version on GitHub. Shown as “Kubernetes published” in the Kubernetes delivery records on Component Delivery.
     denominator: One GitHub release page per Kubernetes version found in a stable OKD release.
     source: https://github.com/kubernetes/kubernetes/releases
-    inclusion: Taken from the Kubernetes GitHub release publish time. The report does not invent a publish time.
+    inclusion: Taken from the Kubernetes GitHub release publish time. The report does not invent a publish time. Not source merge time.
     owner: Release Engineering
 
   - id: rebase_to_stable_hours
-    name: Rebase-to-stable time
-    plain_english: Days from the Kubernetes publish date to the first accepted stable OKD release that contains that version. Shown on the Component Delivery tab (id kept as *_hours for stability; values are days).
+    name: Kubernetes publication to first stable OKD release
+    plain_english: Days from the Kubernetes publish date on GitHub to the first accepted stable OKD release that contains that version. Does not mean merge time, development duration, or customer rollout / cluster adoption. Shown on Component Delivery (id kept as *_hours for stability; values are days).
     denominator: Kubernetes versions whose publish time and first stable release are both known.
     source: GitHub Kubernetes releases and the stable OKD release image
-    inclusion: Uses historical component history so the first stable release is the real first one, not only the first tag inside the report window. A rejected release does not end the wait.
+    inclusion: Uses historical component history so the first stable release is the real first one, not only the first tag inside the report window. A rejected release does not end the interval.
     owner: Release Engineering
 
   - id: scos_ready_at
     name: CentOS Stream CoreOS build date
-    plain_english: The day written into the CoreOS build name, such as 10.0.20260428-0 for 28 April 2026. Shown as Ready in the SCOS delivery records on Component Delivery.
+    plain_english: The day written into the CoreOS build name, such as 10.0.20260428-0 for 28 April 2026. Shown as “SCOS build date” in the SCOS delivery records on Component Delivery.
     denominator: One build name per CentOS Stream CoreOS version found in a stable OKD release.
     source: The machine-os version inside the OKD release
     inclusion: A reviewed row in scos_events.yaml can replace this date. A build name with no date stays blank.
     owner: Release Engineering
 
   - id: scos_to_stable_hours
-    name: SCOS-to-stable time
+    name: SCOS build date to first stable OKD release
     plain_english: Days from the CoreOS build date to the first accepted stable OKD release that contains that build. Shown on the Component Delivery tab (id kept as *_hours for stability; values are days).
     denominator: Builds whose name contains a date and whose first stable release was read.
     source: The build name inside the stable OKD release
-    inclusion: Uses historical component history so the first stable release is the real first one, not only the first tag inside the report window. A rejected release does not end the wait.
+    inclusion: Uses historical component history so the first stable release is the real first one, not only the first tag inside the report window. A rejected release does not end the interval.
     owner: Release Engineering
 
   - id: boot_image_update
     name: Installer boot image update
-    plain_english: How often openshift/installer changes the boot image file, compared with the RHEL boot image files in the same directory.
+    plain_english: Update timing for openshift/installer boot-image manifest files, comparing the OKD SCOS boot-image file with RHEL boot-image files. An installer boot-image cadence signal — not a general base-image or node-image lifecycle metric.
     denominator: Commits to data/data/coreos/scos.json, coreos-rhel-10.json, and coreos-rhel-9.json.
     source: https://github.com/openshift/installer
     inclusion: The last update, the days since that update (as of report end), and the days since the update before it. No date is taken from an OKD release tag.
@@ -149,10 +157,10 @@ definitions:
 
   - id: active_reporting_cluster
     name: Active reporting cluster
-    plain_english: A cluster with a valid telemetry observation inside the rolling activity window ending on the snapshot date.
+    plain_english: A cluster with a valid OKD-version observation in the previous activity window (default 28 days) ending on the snapshot date. A change in this count can reflect real population, reporting coverage, delayed ingestion, or query/filter changes — it does not establish the cause.
     denominator: Distinct CLUSTER_ID in the activity window (default 28 days).
-    source: Snowflake TELEMETRY_DB.MARTS
-    inclusion: OKD_VERSION IS NOT NULL.
+    source: Snowflake TELEMETRY_DB.MARTS (committed public aggregate snapshot in CI)
+    inclusion: OKD_VERSION IS NOT NULL. Raw cluster IDs are never published.
     owner: Telemetry / Product
 
   - id: version_snapshot
